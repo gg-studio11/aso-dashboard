@@ -1,0 +1,1697 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>ASO Dashboard</title>
+<style>
+:root{
+  --bg:#f3f4f7;--panel:#fff;--ink:#0f1222;--ink2:#545869;--muted:#8a8e9c;--line:#e7e8ee;--soft:#f6f7fa;
+  --side:#121a33;--side2:#1b2547;--accent:#2a78d6;--good:#0f7b3a;--goodbg:#e4f4ea;--bad:#c62828;--badbg:#fbe9e9;
+  --s1:#2a78d6;--s2:#eb6834;--s3:#1baf7a;--s4:#eda100;--s5:#e87ba4;--s6:#008300;--s7:#6250d6;--s8:#e34948;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:14px/1.45 Inter,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}
+a{color:var(--accent)}
+/* lock */
+#lock{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(1200px 600px at 20% 0%,#2a4a8f 0%,#121a33 55%,#0b1020 100%)}
+.lockcard{background:#fff;border-radius:20px;padding:34px 32px;width:min(380px,92vw);box-shadow:0 30px 80px rgba(0,0,0,.35)}
+.lockcard h1{margin:12px 0 4px;font-size:22px}
+.lockcard p{margin:0 0 18px;color:var(--ink2)}
+.logo{width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,#2a78d6,#6250d6);display:grid;place-items:center;color:#fff;font-weight:800}
+.field{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--soft);outline:none}
+.field:focus{border-color:var(--accent);background:#fff}
+.btn{border:0;border-radius:12px;padding:12px 16px;background:var(--accent);color:#fff;font-weight:600;cursor:pointer;width:100%}
+.btn:disabled{opacity:.6;cursor:wait}
+.check{display:flex;gap:8px;align-items:center;margin:12px 0 16px;color:var(--ink2);font-size:13px}
+.err{color:var(--bad);font-size:13px;min-height:18px;margin-top:10px}
+/* layout */
+#app{display:none;min-height:100%}
+.side{position:fixed;inset:0 auto 0 0;width:232px;background:var(--side);color:#cfd5e8;padding:20px 14px;display:flex;flex-direction:column;gap:4px;z-index:5}
+.brand{display:flex;gap:10px;align-items:center;padding:4px 8px 18px}
+.brand b{color:#fff;display:block;font-size:14px}.brand span{font-size:12px;opacity:.7}
+.nav{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;cursor:pointer;color:#cfd5e8;text-decoration:none;font-weight:500}
+.nav:hover{background:var(--side2);color:#fff}
+.nav.on{background:#2a78d6;color:#fff}
+.nav svg{width:18px;height:18px;flex:none}
+.gsw{display:block;margin:0 4px 14px}
+.gsw span{display:block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;opacity:.6;margin:0 0 6px 4px}
+.gsw select{width:100%;background:var(--side2);color:#fff;border:1px solid #2c3a66;border-radius:10px;padding:9px 10px;font-weight:600;cursor:pointer}
+.side .foot{margin-top:auto;font-size:12px;opacity:.6;padding:8px}
+.side .foot a{color:#cfd5e8}
+.main{margin-left:232px;padding:22px 28px 60px;max-width:1360px}
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.top h1{font-size:22px;margin:0;margin-right:auto;letter-spacing:-.01em}
+.seg{display:inline-flex;background:#fff;border:1px solid var(--line);border-radius:10px;padding:3px}
+.seg button{border:0;background:none;padding:6px 11px;border-radius:7px;cursor:pointer;color:var(--ink2);font-weight:600;font-size:13px}
+.seg button.on{background:var(--ink);color:#fff}
+.sel{background:#fff;border:1px solid var(--line);border-radius:10px;padding:7px 10px;font-weight:600;cursor:pointer}
+.stamp{color:var(--muted);font-size:12px}
+.burger{display:none;border:0;background:#fff;border-radius:10px;padding:8px 10px;border:1px solid var(--line);cursor:pointer}
+/* cards */
+.hero{background:linear-gradient(135deg,#18274b,#2a4a8f);color:#fff;border-radius:18px;padding:20px 24px;display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
+.hero h2{margin:0;font-size:20px}.hero .sub{opacity:.85}
+.pill{display:inline-block;background:rgba(255,255,255,.15);border-radius:999px;padding:3px 10px;margin:6px 6px 0 0;font-size:12px}
+.hero .right{margin-left:auto;text-align:right;font-size:13px;opacity:.9}
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;margin-bottom:16px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.kpi .l{font-size:11.5px;color:var(--ink2);font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+.kpi .v{font-size:28px;font-weight:750;letter-spacing:-.02em;margin-top:4px}
+.kpi .v small{font-size:14px;color:var(--ink2);font-weight:500}
+.kpi .n{font-size:12px;color:var(--muted);margin-top:2px}
+.chip{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:2px 8px;font-size:12px;font-weight:700}
+.chip.up{background:var(--goodbg);color:var(--good)}.chip.down{background:var(--badbg);color:var(--bad)}.chip.flat{background:var(--soft);color:var(--muted)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin-bottom:16px}
+.panel h3{margin:0;font-size:16px}
+.panel .hint{color:var(--muted);font-size:12.5px;margin:2px 0 12px}
+.ph{display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.ph .grow{flex:1}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.g2>.panel,.g3>.panel{margin-bottom:0}
+.gap{height:16px}
+.chart{position:relative;width:100%}
+.legend{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}
+.lg{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:12.5px;cursor:pointer;background:#fff;user-select:none}
+.lg i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.lg.off{opacity:.4}
+/* tables */
+.tw{overflow:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink2);border-bottom:1px solid var(--line);padding:8px 10px;font-weight:700;white-space:nowrap;position:sticky;top:0;background:#fff}
+th.s{cursor:pointer}th.s:hover{color:var(--ink)}
+th .ar{opacity:.5}
+td{border-bottom:1px solid #f0f1f5;padding:9px 10px;vertical-align:middle}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+tr.me td{background:#eef4fd}
+tr.click{cursor:pointer}tr.click:hover td{background:var(--soft)}
+tr.open td{background:#f2f6fd}
+.rank{font-weight:750}.na{color:#b5b7c1}
+.dot{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:7px;vertical-align:0}
+.search{padding:9px 12px;border:1px solid var(--line);border-radius:10px;min-width:220px;background:#fff}
+.tag{display:inline-block;border-radius:8px;padding:4px 9px;font-size:12.5px;background:var(--soft);border:1px solid var(--line);margin:3px 5px 3px 0}
+.tag.new{background:var(--goodbg);border-color:#bfe3cc;color:var(--good)}
+ol.list{margin:6px 0;padding-left:20px}ol.list li{margin:6px 0}
+.ai{border-left:4px solid var(--accent)}
+.panel.reco{background:linear-gradient(135deg,var(--side) 0%,var(--side2) 60%,#21407e 100%);color:#e6ebf7;border:0;border-left:4px solid #4c9bff;box-shadow:0 10px 26px -14px rgba(18,26,51,.7)}
+.panel.reco h3,.panel.reco b{color:#fff}.panel.reco a{color:#8cc0ff}
+.panel.reco a{text-decoration:underline;text-underline-offset:3px}
+.panel.reco .hint{color:#a9b4d0}
+.panel.reco .tag{background:#2a3a6b!important;color:#cfe2ff!important;border-color:#3d5290!important;font-weight:700}
+.panel.reco #recoTicker{font-size:16px;font-weight:600;color:#fff;background:rgba(76,155,255,.12);border:1px solid rgba(76,155,255,.28);border-radius:10px;padding:8px 10px}
+.panel.reco div[style*="border-bottom"]{border-bottom-color:#2c3a66!important}
+.code{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13px;margin-top:10px}
+code{background:var(--soft);border-radius:5px;padding:1px 6px}
+.tl{display:flex;gap:6px 14px;padding:10px 0;border-bottom:1px solid #f0f1f5;flex-wrap:wrap}
+.tl>div:last-child{flex:1 1 220px}
+.tl .d{width:64px;color:var(--muted);font-variant-numeric:tabular-nums;flex:none}
+.tl .a{width:190px;font-weight:600;flex:none}
+table.names td:first-child{min-width:170px}
+.heat td.h{text-align:center;font-weight:700;font-variant-numeric:tabular-nums;border-radius:6px}
+.empty{color:var(--muted);padding:20px 0;text-align:center}
+.store{display:flex;flex-direction:column;gap:4px}
+.store .big{font-size:26px;font-weight:750}
+.serp{display:grid;grid-template-columns:28px 1fr;gap:4px 8px;font-size:13px}
+.serp .p{color:var(--muted);text-align:right;font-variant-numeric:tabular-nums}
+.serp .me{font-weight:750;color:var(--accent)}
+#tip{position:fixed;pointer-events:none;background:#0f1222;color:#fff;border-radius:10px;padding:8px 10px;font-size:12px;
+  box-shadow:0 8px 24px rgba(0,0,0,.25);z-index:50;display:none;max-width:280px}
+#tip b{display:block;margin-bottom:4px}
+#tip .r{display:flex;align-items:center;gap:6px;white-space:nowrap}
+#tip i{width:8px;height:8px;border-radius:2px;display:inline-block}
+@media (max-width:1100px){.g3{grid-template-columns:1fr 1fr}}
+@media (max-width:860px){
+  .side{transform:translateX(-100%);transition:transform .2s}.side.show{transform:none}
+  .main{margin-left:0;padding:16px}.burger{display:inline-block}
+  .g2,.g3{grid-template-columns:1fr}.hero .right{text-align:left;margin-left:0}
+  .tl .a{width:120px}
+}
+</style>
+</head>
+<body>
+<div id="lock">
+  <form class="lockcard" id="lockform" autocomplete="on">
+    <div class="logo">A</div>
+    <h1>ASO Dashboard</h1>
+    <p>Enter the dashboard password to open your app store data.</p>
+    <input type="text" name="username" value="aso-dashboard" autocomplete="username" hidden>
+    <input class="field" id="pw" type="password" placeholder="Password" autocomplete="current-password" required autofocus>
+    <label class="check"><input type="checkbox" id="remember" checked> Remember on this device</label>
+    <button class="btn" id="unlock" type="submit">Unlock</button>
+    <div class="err" id="err"></div>
+  </form>
+</div>
+
+<div id="app">
+  <aside class="side" id="side">
+    <div class="brand"><div class="logo">A</div><div><b id="brandName">ASO</b><span>Dashboard</span></div></div>
+    <label class="gsw"><span>Game</span><select id="gameSwitch" aria-label="Game"></select></label>
+    <nav id="nav"></nav>
+    <div class="foot"><div id="genStamp"></div><a href="#" id="lockBtn">Lock</a></div>
+  </aside>
+  <main class="main">
+    <div class="top">
+      <button class="burger" id="burger" aria-label="Menu">☰</button>
+      <h1 id="title">Overview</h1>
+      <select class="sel" id="country" aria-label="Storefront"></select>
+      <div class="seg" id="range"></div>
+    </div>
+    <div id="view"></div>
+  </main>
+</div>
+<div id="tip"></div>
+
+<script>
+"use strict";
+const STORE_KEY = "aso-dashboard-key";
+const SERIES = ["#2a78d6","#eb6834","#1baf7a","#eda100","#e87ba4","#008300","#6250d6","#e34948"];
+const OTHER = "#9a9ca8";
+const SECTIONS = [
+  ["overview","Overview",'<path d="M3 13h8V3H3zm0 8h8v-6H3zm10 0h8V11h-8zm0-18v6h8V3z"/>'],
+  ["recommendations","Recommendations",'<path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2m-9 14-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8z"/>'],
+  ["keywords","Keywords",'<path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16a6.47 6.47 0 0 0 4.23-1.57l.27.28v.79l5 4.99L20.49 19zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14"/>'],
+  ["competitors","Competitors",'<path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5s-3 1.34-3 3 1.34 3 3 3m-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5 5 6.34 5 8s1.34 3 3 3m0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5C15 14.17 10.33 13 8 13m8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5"/>'],
+  ["storefronts","Storefronts",'<path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20m6.93 6h-2.95a15.65 15.65 0 0 0-1.38-3.56A8.03 8.03 0 0 1 18.93 8M12 4.04c.83 1.2 1.48 2.53 1.91 3.96h-3.82c.43-1.43 1.08-2.76 1.91-3.96M4.26 14a8.2 8.2 0 0 1 0-4h3.38a16.5 16.5 0 0 0 0 4zm.81 2h2.95c.32 1.25.78 2.45 1.38 3.56A7.99 7.99 0 0 1 5.07 16m2.95-8H5.07a7.99 7.99 0 0 1 4.33-3.56A15.65 15.65 0 0 0 8.02 8M12 19.96c-.83-1.2-1.48-2.53-1.91-3.96h3.82c-.43 1.43-1.08 2.76-1.91 3.96M14.34 14H9.66a14.7 14.7 0 0 1 0-4h4.68a14.7 14.7 0 0 1 0 4m.25 5.56c.6-1.11 1.06-2.31 1.38-3.56h2.95a8.03 8.03 0 0 1-4.33 3.56M16.36 14a16.5 16.5 0 0 0 0-4h3.38a8.2 8.2 0 0 1 0 4z"/>'],
+  ["changes","Changes",'<path d="M13 3a9 9 0 0 0-9 9H1l3.89 3.89.07.14L9 12H6c0-3.87 3.13-7 7-7s7 3.13 7 7-3.13 7-7 7c-1.93 0-3.68-.79-4.94-2.06l-1.42 1.42A8.95 8.95 0 0 0 13 21a9 9 0 0 0 0-18m-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8z"/>'],
+  ["opportunities","Opportunities",'<path d="M9 21c0 .55.45 1 1 1h4c.55 0 1-.45 1-1v-1H9zm3-19C8.14 2 5 5.14 5 9c0 2.38 1.19 4.47 3 5.74V17c0 .55.45 1 1 1h6c.55 0 1-.45 1-1v-2.26c1.81-1.27 3-3.36 3-5.74 0-3.86-3.14-7-7-7"/>'],
+  ["reviews","Ratings & reviews",'<path d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/>'],
+  ["ingame","In-game (Firebase)",'<path d="M21 6H3c-1.1 0-2 .9-2 2v8c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2m-10 7H8v3H6v-3H3v-2h3V8h2v3h3zm4.5 2c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5m4-3c-.83 0-1.5-.67-1.5-1.5S18.67 9 19.5 9s1.5.67 1.5 1.5-.67 1.5-1.5 1.5"/>'],
+  ["analytics","App Store analytics",'<path d="M5 9.2h3V19H5zM10.6 5h2.8v14h-2.8zm5.6 8H19v6h-2.8z"/>'],
+  ["creatives","Icon & screenshots",'<path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2M8.5 13.5l2.5 3.01L14.5 12l4.5 6H5z"/>'],
+  ["market","Market trends",'<path d="m16 6 2.29 2.29-4.88 4.88-4-4L2 16.59 3.41 18l6-6 4 4 6.3-6.29L22 12V6z"/>'],
+  ["downloads","Downloads",'<path d="M19 9h-4V3H9v6H5l7 7zM5 18v2h14v-2z"/>'],
+];
+const RANGES = [["7","7D"],["30","30D"],["90","90D"],["all","All"]];
+const S = {data:null, country:null, range:"30", section:"overview", kwSort:["rank",1], compSort:["vis",-1],
+           kwSearch:"", openKw:null, hidden:new Set(), changeApp:"all"};
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmtDay = d => new Date(d + "T00:00:00Z").toLocaleDateString("en", {month:"short", day:"numeric", timeZone:"UTC"});
+const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+
+/* ---------------- unlock ---------------- */
+async function fetchSealed() {
+  const r = await fetch("data.enc.json?t=" + Date.now(), {cache:"no-store"});
+  if (!r.ok) throw new Error("Could not load data (" + r.status + ")");
+  return r.json();
+}
+async function openWithKey(sealed, key) {
+  const plain = await crypto.subtle.decrypt({name:"AES-GCM", iv:b64(sealed.iv)}, key, b64(sealed.ct));
+  const stream = new Blob([plain]).stream().pipeThrough(new DecompressionStream("gzip"));
+  return JSON.parse(await new Response(stream).text());
+}
+async function deriveKey(sealed, pw) {
+  const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveKey"]);
+  return crypto.subtle.deriveKey({name:"PBKDF2", salt:b64(sealed.salt), iterations:sealed.iter, hash:"SHA-256"},
+    base, {name:"AES-GCM", length:256}, true, ["decrypt"]);
+}
+async function tryStored(sealed) {
+  // the stored key is tied to the password and salt; a new password or salt simply asks again
+  const saved = JSON.parse(localStorage.getItem(STORE_KEY) || "null");
+  if (!saved || saved.salt !== sealed.salt) return null;
+  try {
+    const key = await crypto.subtle.importKey("raw", b64(saved.key), "AES-GCM", false, ["decrypt"]);
+    const d = await openWithKey(sealed, key);
+    S.key = key;   // kept for reloading the data after an AI run
+    return d;
+  } catch { return null; }
+}
+async function boot() {
+  let sealed;
+  try { sealed = await fetchSealed(); } catch (e) { $("#err").textContent = e.message; return; }
+  const data = await tryStored(sealed);
+  if (data) return start(data);
+  $("#lockform").onsubmit = async ev => {
+    ev.preventDefault();
+    $("#unlock").disabled = true; $("#err").textContent = "";
+    try {
+      const key = await deriveKey(sealed, $("#pw").value);
+      const d = await openWithKey(sealed, key);
+      S.key = key;
+      if ($("#remember").checked) {
+        const raw = new Uint8Array(await crypto.subtle.exportKey("raw", key));
+        localStorage.setItem(STORE_KEY, JSON.stringify({salt:sealed.salt, key:btoa(String.fromCharCode(...raw))}));
+      }
+      start(d);
+    } catch { $("#err").textContent = "Wrong password."; }
+    $("#unlock").disabled = false;
+  };
+}
+$("#lockBtn").onclick = e => { e.preventDefault(); localStorage.removeItem(STORE_KEY); location.reload(); };
+
+/* ---------------- data helpers ---------------- */
+const D = () => S.data;
+const appById = id => D().apps.find(a => a.id === id);
+const me = () => D().apps.find(a => a.me);
+const colorOf = a => a.slot < SERIES.length ? SERIES[a.slot] : OTHER;
+function rangeIdx() {
+  const n = D().days.length;
+  if (S.range === "all") return [...Array(n).keys()];
+  const cut = new Date(D().day + "T00:00:00Z"); cut.setUTCDate(cut.getUTCDate() - (+S.range - 1));
+  const from = cut.toISOString().slice(0, 10);
+  return [...Array(n).keys()].filter(i => D().days[i] >= from);
+}
+const rk = (aid, kw, i, c = S.country) => (((D().ranks[c] || {})[aid] || {})[kw] || [])[i] ?? null;
+function vis(aid, i, c = S.country) {
+  const kws = D().keywords; if (!kws.length) return 0;
+  let s = 0; for (const k of kws) { const r = rk(aid, k, i, c); if (r) s += (201 - r) / 200; }
+  return Math.round(1000 * s / kws.length) / 10;
+}
+const ranked = (aid, i, c = S.country) => D().keywords.filter(k => rk(aid, k, i, c)).length;
+function bestOf(aid, i, c = S.country) {
+  let b = null; for (const k of D().keywords) { const r = rk(aid, k, i, c); if (r && (!b || r < b.r)) b = {r, k}; }
+  return b;
+}
+function ratingsAt(app, day) {
+  let v = null; for (const [d, n] of app.ratings_series) { if (d <= day) v = n; } return v;
+}
+function delta(v, better = 1) { // chip html for a change; better=-1 when lower is better (ranks)
+  if (v == null || Number.isNaN(v)) return "";
+  if (v === "new") return '<span class="chip up">new</span>';
+  if (v === "out") return '<span class="chip down">out</span>';
+  if (Math.abs(v) < 1e-9) return '<span class="chip flat">=</span>';
+  const good = v * better > 0;
+  return `<span class="chip ${good ? "up" : "down"}">${v > 0 ? "▲" : "▼"} ${Math.abs(Math.round(v * 10) / 10)}</span>`;
+}
+function rankMove(now, before) { // positive = better
+  if (now && before) return before - now;
+  if (now && !before) return "new";
+  if (!now && before) return "out";
+  return null;
+}
+const rankTxt = r => r ? `<span class="rank">#${r}</span>` : '<span class="na">–</span>';
+
+/* ---------------- tooltip ---------------- */
+const tip = $("#tip");
+function showTip(html, x, y) {
+  tip.innerHTML = html; tip.style.display = "block";
+  const w = tip.offsetWidth, h = tip.offsetHeight;
+  tip.style.left = Math.min(window.innerWidth - w - 8, x + 14) + "px";
+  tip.style.top = Math.max(8, y - h - 10) + "px";
+}
+const hideTip = () => tip.style.display = "none";
+
+/* ---------------- charts ---------------- */
+function niceMax(v) { for (const s of [5,10,20,25,50,100,200,250,500,1000,2000,5000,10000]) if (v <= s) return s; return Math.ceil(v / 1000) * 1000; }
+function lineChart(el, {series, days, invert = false, yMax = null, unit = "", height = 260}) {
+  series = series.filter(s => s.values.some(v => v != null));
+  const W = Math.max(320, el.clientWidth), H = height, L = 46, R = 16, T = 14, B = 28;
+  if (!series.length || !days.length) { el.innerHTML = '<div class="empty">No data in this range yet</div>'; return; }
+  const vals = series.flatMap(s => s.values.filter(v => v != null));
+  let lo = invert ? 1 : 0, hi = invert ? niceMax(Math.max(10, ...vals)) : (yMax || niceMax(Math.max(1, ...vals)));
+  const pw = W - L - R, ph = H - T - B;
+  const X = i => L + (days.length > 1 ? pw * i / (days.length - 1) : pw / 2);
+  const Y = v => T + (invert ? (v - lo) / (hi - lo) * ph : (1 - (v - lo) / (hi - lo)) * ph);
+  let g = "";
+  for (let k = 0; k <= 4; k++) {
+    const v = lo + (hi - lo) * k / 4, y = Y(v);
+    g += `<line x1="${L}" x2="${L + pw}" y1="${y}" y2="${y}" stroke="#eceef3"/>`;
+    g += `<text x="${L - 8}" y="${y + 4}" text-anchor="end" font-size="11" fill="#8a8e9c">${invert ? "#" + Math.round(v) : Math.round(v) + unit}</text>`;
+  }
+  const step = Math.max(1, Math.ceil(days.length / Math.max(2, Math.floor(pw / 80))));
+  days.forEach((d, i) => {
+    if (i % step === 0 || i === days.length - 1) {
+      const a = days.length > 1 && i === days.length - 1 ? "end" : (i === 0 && days.length > 1 ? "start" : "middle");
+      g += `<text x="${X(i)}" y="${H - 8}" text-anchor="${a}" font-size="11" fill="#8a8e9c">${fmtDay(d)}</text>`;
+    }
+  });
+  for (const s of series) {
+    let path = "", pen = false;
+    s.values.forEach((v, i) => { if (v == null) { pen = false; return; } path += (pen ? "L" : "M") + X(i).toFixed(1) + "," + Y(v).toFixed(1); pen = true; });
+    g += `<path d="${path}" fill="none" stroke="${s.color}" stroke-width="${s.bold ? 2.6 : 2}" stroke-linejoin="round" stroke-linecap="round"/>`;
+    if (days.length <= 45) s.values.forEach((v, i) => { if (v != null) g += `<circle cx="${X(i)}" cy="${Y(v)}" r="${s.bold ? 3.6 : 3}" fill="${s.color}" stroke="#fff" stroke-width="1.5"/>`; });
+  }
+  el.innerHTML = `<svg width="${W}" height="${H}" style="display:block">${g}<line class="xh" y1="${T}" y2="${T + ph}" stroke="#0f1222" stroke-opacity=".25" style="display:none"/><rect x="${L}" y="${T}" width="${pw}" height="${ph}" fill="transparent"/></svg>`;
+  const svg = el.firstChild, xh = svg.querySelector(".xh");
+  svg.onmousemove = ev => {
+    const bx = svg.getBoundingClientRect(), mx = ev.clientX - bx.left;
+    if (mx < L - 6 || mx > L + pw + 6) { xh.style.display = "none"; hideTip(); return; }
+    const i = Math.max(0, Math.min(days.length - 1, Math.round((mx - L) / (pw || 1) * (days.length - 1))));
+    xh.setAttribute("x1", X(i)); xh.setAttribute("x2", X(i)); xh.style.display = "";
+    const rows = series.map(s => [s, s.values[i]]).sort((a, b) => invert ? ((a[1] ?? 1e9) - (b[1] ?? 1e9)) : ((b[1] ?? -1) - (a[1] ?? -1)));
+    showTip(`<b>${fmtDay(days[i])}</b>` + rows.map(([s, v]) => `<div class="r"><i style="background:${s.color}"></i>${esc(s.name)}: <b style="display:inline;margin:0">${v == null ? "–" : (invert ? "#" + v : v + unit)}</b></div>`).join(""), ev.clientX, ev.clientY);
+  };
+  svg.onmouseleave = () => { xh.style.display = "none"; hideTip(); };
+}
+function hbar(el, rows, {unit = "", fmt = v => v} = {}) {
+  const max = Math.max(1, ...rows.map(r => r.value));
+  el.innerHTML = rows.map(r => `<div style="display:grid;grid-template-columns:minmax(80px,170px) 1fr 48px;gap:10px;align-items:center;margin:6px 0" data-t="${esc(r.label)}: ${fmt(r.value)}${unit}">
+    <div style="text-align:right;font-size:12.5px;${r.hl ? "font-weight:750" : ""};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(r.label)}</div>
+    <div style="background:#f2f3f7;border-radius:6px;height:18px"><div style="width:${r.value ? Math.max(1.5, 100 * r.value / max) : 0}%;height:100%;border-radius:6px;background:${r.color || (r.hl ? SERIES[0] : "#b4b6c0")}"></div></div>
+    <div style="font-size:12.5px;color:var(--ink2);font-variant-numeric:tabular-nums">${fmt(r.value)}${unit}</div></div>`).join("");
+  el.querySelectorAll("[data-t]").forEach(n => { n.onmousemove = e => showTip(esc(n.dataset.t), e.clientX, e.clientY); n.onmouseleave = hideTip; });
+}
+function vbar(el, points, height = 220) {
+  const W = Math.max(320, el.clientWidth), H = height, L = 40, B = 26, T = 10, pw = W - L - 10, ph = H - T - B;
+  if (!points.length) { el.innerHTML = '<div class="empty">No data in this range</div>'; return; }
+  const max = niceMax(Math.max(1, ...points.map(p => p[1]))), slot = pw / points.length, bw = Math.max(2, Math.min(26, slot - 3));
+  let g = "";
+  for (let k = 0; k <= 4; k++) { const y = T + ph - ph * k / 4; g += `<line x1="${L}" x2="${L + pw}" y1="${y}" y2="${y}" stroke="#eceef3"/><text x="${L - 6}" y="${y + 4}" text-anchor="end" font-size="11" fill="#8a8e9c">${Math.round(max * k / 4)}</text>`; }
+  const step = Math.max(1, Math.ceil(points.length / Math.max(2, Math.floor(pw / 70))));
+  points.forEach(([d, v], i) => {
+    const x = L + i * slot + (slot - bw) / 2, h = ph * v / max;
+    g += `<rect x="${x}" y="${T + ph - h}" width="${bw}" height="${Math.max(0, h)}" rx="3" fill="${SERIES[0]}" data-t="${fmtDay(d)}: ${v}"/>`;
+    if (i % step === 0 || i === points.length - 1) g += `<text x="${x + bw / 2}" y="${H - 8}" text-anchor="middle" font-size="11" fill="#8a8e9c">${fmtDay(d)}</text>`;
+  });
+  el.innerHTML = `<svg width="${W}" height="${H}" style="display:block">${g}</svg>`;
+  el.querySelectorAll("[data-t]").forEach(n => { n.onmousemove = e => showTip(esc(n.dataset.t), e.clientX, e.clientY); n.onmouseleave = hideTip; });
+}
+function spark(vals, w = 110, h = 26) {
+  const r = vals.filter(v => v); if (!r.length) return `<svg width="${w}" height="${h}"><line x1="2" x2="${w - 2}" y1="${h - 4}" y2="${h - 4}" stroke="#e7e8ee" stroke-width="2"/></svg>`;
+  const hi = Math.max(10, ...r), n = vals.length, X = i => 3 + (w - 6) * (n > 1 ? i / (n - 1) : .5), Y = v => 3 + (h - 6) * (v - 1) / (hi - 1);
+  let p = "", pen = false, last = null;
+  vals.forEach((v, i) => { if (!v) { pen = false; return; } p += (pen ? "L" : "M") + X(i).toFixed(1) + "," + Y(v).toFixed(1); pen = true; last = [X(i), Y(v)]; });
+  return `<svg width="${w}" height="${h}"><path d="${p}" fill="none" stroke="${SERIES[0]}" stroke-width="2"/><circle cx="${last[0]}" cy="${last[1]}" r="3" fill="${SERIES[0]}"/></svg>`;
+}
+function sparkUp(vals, w = 110, h = 26) { // counts: higher = up (spark() is for ranks, where 1 is best)
+  const hi = Math.max(1, ...vals), n = vals.length, X = i => 3 + (w - 6) * (n > 1 ? i / (n - 1) : .5), Y = v => h - 3 - (h - 6) * v / hi;
+  const p = vals.map((v, i) => (i ? "L" : "M") + X(i).toFixed(1) + "," + Y(v).toFixed(1)).join("");
+  return `<svg width="${w}" height="${h}"><path d="${p}" fill="none" stroke="${SERIES[0]}" stroke-width="2"/></svg>`;
+}
+const charts = []; // [el, fn] re-drawn on resize
+function draw(el, fn) { charts.push([el, fn]); fn(); }
+let rt; window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => charts.forEach(([el, fn]) => el.isConnected && fn()), 120); });
+
+/* ---------------- shell ---------------- */
+const GAME_KEY = "aso-dashboard-game";
+function start(raw) {
+  // v2 = several games in one file; older files hold one game
+  S.bundle = raw.v === 2 ? raw : {games: [{slug: "app", name: raw.app.name}], data: {app: raw}};
+  const want = new URLSearchParams(location.search).get("game") || localStorage.getItem(GAME_KEY);
+  const slug = S.bundle.data[want] ? want : S.bundle.games[0].slug;
+  $("#lock").style.display = "none"; $("#app").style.display = "block";
+  $("#nav").innerHTML = SECTIONS.map(([id, label, icon]) => `<a class="nav" href="#${id}" data-s="${id}"><svg viewBox="0 0 24 24" fill="currentColor">${icon}</svg>${label}</a>`).join("");
+  const many = S.bundle.games.length > 1;
+  $("#gameSwitch").style.display = many ? "" : "none";
+  $("#gameSwitch").innerHTML = S.bundle.games.map(g => `<option value="${esc(g.slug)}">${esc(g.name)}</option>`).join("");
+  $("#gameSwitch").onchange = e => selectGame(e.target.value);
+  $("#country").onchange = e => { S.country = e.target.value; render(); };
+  $("#range").innerHTML = RANGES.map(([v, l]) => `<button data-r="${v}">${l}</button>`).join("");
+  $("#range").onclick = e => { const v = e.target.dataset.r; if (v) { S.range = v; render(); } };
+  $("#burger").onclick = () => $("#side").classList.toggle("show");
+  window.onhashchange = () => { S.section = (location.hash.slice(1) || "overview"); $("#side").classList.remove("show"); render(); };
+  S.section = location.hash.slice(1) || "overview";
+  selectGame(slug);
+}
+function selectGame(slug) {
+  const data = S.bundle.data[slug];
+  S.slug = slug; S.data = data; S.country = data.primary;
+  S.hidden = new Set(); S.visInit = false; S.openKw = null; S.kwSearch = ""; S.changeApp = "all";
+  localStorage.setItem(GAME_KEY, slug);
+  const url = new URL(location.href);
+  if (S.bundle.games.length > 1) { url.searchParams.set("game", slug); history.replaceState(null, "", url); }
+  $("#gameSwitch").value = slug;
+  $("#brandName").textContent = data.app.name || "ASO";
+  const icon = (data.apps.find(a => a.me) || {}).icon, logo = document.querySelector(".brand .logo");
+  logo.innerHTML = icon ? `<img src="${esc(icon.replace(/\/[^/]*$/, "/128x128bb.png"))}" alt="" style="width:100%;height:100%;border-radius:inherit;object-fit:cover;display:block">`
+                        : esc((data.app.name || "A").trim()[0].toUpperCase());
+  if (icon) logo.style.padding = "0", logo.style.overflow = "hidden";
+  const fav = document.querySelector("link[rel=icon]") || document.head.appendChild(Object.assign(document.createElement("link"), {rel: "icon"}));
+  if (icon) fav.href = icon.replace(/\/[^/]*$/, "/64x64bb.png");
+  document.title = (data.app.name || "ASO") + " · ASO Dashboard";
+  $("#genStamp").textContent = "Updated " + data.generated;
+  $("#country").innerHTML = data.countries.map(c => `<option value="${c}">${c.toUpperCase()} store</option>`).join("");
+  $("#country").value = S.country;
+  render();
+}
+function render() {
+  if (!SECTIONS.some(s => s[0] === S.section)) S.section = "overview";
+  document.querySelectorAll(".nav").forEach(n => n.classList.toggle("on", n.dataset.s === S.section));
+  document.querySelectorAll("#range button").forEach(b => b.classList.toggle("on", b.dataset.r === S.range));
+  $("#title").textContent = SECTIONS.find(s => s[0] === S.section)[1];
+  charts.length = 0; hideTip();
+  VIEWS[S.section]($("#view"));
+  window.scrollTo({top:0});
+}
+const panel = (title, hint, body, cls = "") => `<section class="panel ${cls}"><h3>${title}</h3>${hint ? `<div class="hint">${hint}</div>` : ""}${body}</section>`;
+const C = () => S.country.toUpperCase();
+
+/* ---------------- views ---------------- */
+const VIEWS = {};
+
+VIEWS.overview = v => {
+  const d = D(), m = me(), idx = rangeIdx(), last = idx[idx.length - 1], first = idx[0];
+  const prevI = idx.length > 1 ? first : null;
+  const a = d.app;
+  const field = d.apps.map(x => ({x, v: vis(x.id, last)})).sort((p, q) => q.v - p.v || q.x.ratings - p.x.ratings);
+  const pos = field.findIndex(f => f.x.me) + 1;
+  const best = bestOf(m.id, last), bestPrev = prevI != null ? bestOf(m.id, prevI) : null;
+  const rNow = m.ratings, rThen = ratingsAt(m, d.days[first]);
+  const others = d.countries.filter(c => c !== S.country);
+  const kpis = [
+    ["Visibility score", vis(m.id, last).toFixed(1), "/100", prevI != null ? delta(vis(m.id, last) - vis(m.id, prevI)) : "", "0 = no keyword in the top 200"],
+    ["Keywords in top 200", ranked(m.id, last), "/" + d.keywords.length, prevI != null ? delta(ranked(m.id, last) - ranked(m.id, prevI)) : "", "tracked keywords you rank for"],
+    ["Best rank", best ? "#" + best.r : "–", "", best && bestPrev ? delta(bestPrev.r - best.r) : "", best ? best.k : "no keyword ranked yet"],
+    ["Ratings", rNow, a.rating ? " · " + a.rating.toFixed(1) + "★" : "", rThen != null && rNow - rThen ? delta(rNow - rThen) : "", "App Store ratings"],
+    ["Place in your field", "#" + pos, " of " + field.length, "", "by visibility among tracked apps"],
+    ["Other storefronts", others.reduce((s, c) => s + ranked(m.id, last, c), 0), " ranks", "", others.map(c => c.toUpperCase() + " " + ranked(m.id, last, c)).join(" · ")],
+  ];
+  if (d.sales) { const Rd = rangeDates(), dl = d.sales.days.filter(x => x[0] >= Rd.from).reduce((s, x) => s + x[1], 0), dp = d.sales.days.filter(x => x[0] >= Rd.pfrom && x[0] <= Rd.pto).reduce((s, x) => s + x[1], 0);
+    kpis.unshift([`Downloads (${S.range === "all" ? "180" : S.range} days)`, dl, "", d.sales.days.some(x => x[0] <= Rd.pto) ? delta(dl - dp) : "", "App Store Connect"]); }
+  const rangeLbl = S.range === "all" ? "all time" : "the last " + S.range + " days";
+  let h = `<div class="hero"><div><div style="font-size:12px;letter-spacing:.08em;opacity:.75">YOUR APP</div><h2>${esc(a.title || a.name)}</h2><div class="sub">${esc(a.subtitle || "")}</div>
+    <span class="pill">v${esc(a.version)}</span><span class="pill">${a.rating ? a.rating.toFixed(1) + "★ · " + a.ratings + " ratings" : "no rating yet"}</span><span class="pill">${a.languages} store language(s)</span><span class="pill">updated ${a.updated_days} days ago</span></div>
+    <div class="right"><b style="font-size:17px;display:block">${new Date(d.day + "T00:00:00Z").toLocaleDateString("en", {weekday:"long", day:"numeric", month:"long", year:"numeric", timeZone:"UTC"})}</b>${d.days.length} day(s) of history · changes vs ${rangeLbl}${a.url ? `<br><a style="color:#fff" href="${esc(a.url)}" target="_blank" rel="noopener">App Store page ↗</a>` : ""}</div></div>`;
+  h += `<div class="kpis">${kpis.map(k => `<div class="kpi"><div class="l">${k[0]}</div><div class="v">${k[1]}<small>${esc(k[2])}</small></div><div class="n">${k[3]} ${esc(k[4])}</div></div>`).join("")}</div>`;
+  h += aiPanel();
+  h += panel(`Visibility over time (${C()})`, "Click names to show or hide apps. Hover for exact values.", `<div class="legend" id="lg"></div><div class="chart" id="visChart"></div>`);
+  // movers + activity
+  const movers = d.keywords.map(k => ({k, now: rk(m.id, k, last), mv: prevI != null ? rankMove(rk(m.id, k, last), rk(m.id, k, prevI)) : null}))
+    .filter(x => x.mv != null && x.mv !== 0).sort((p, q) => (typeof q.mv === "number" ? q.mv : 999) - (typeof p.mv === "number" ? p.mv : 999));
+  const recent = d.timeline.slice(0, 8);
+  h += `<div class="g2">` + panel("Keyword movers", `Your rank changes over ${rangeLbl} (${C()})`,
+      movers.length ? `<table>${movers.slice(0, 10).map(x => `<tr><td>${esc(x.k)}</td><td class="n">${rankTxt(x.now)}</td><td class="n">${delta(x.mv)}</td></tr>`).join("")}</table>` : '<div class="empty">No rank changes in this range yet</div>')
+    + panel("Latest changes", "Listing changes, versions, ratings", recent.length ? recent.map(e => { const ap = appById(e.app); return `<div class="tl"><div class="d">${fmtDay(e.day)}</div><div class="a"><span class="dot" style="background:${colorOf(ap)}"></span>${esc(ap.me ? "You" : ap.name)}</div><div>${esc(e.change)}</div></div>`; }).join("") + `<div style="margin-top:10px"><a href="#changes">All changes →</a></div>` : '<div class="empty">No changes yet</div>') + `</div><div class="gap"></div>`;
+  h += `<div class="g2">` + panel(`Keywords ranked (${C()})`, "Out of " + d.keywords.length + " tracked keywords, newest day", `<div id="kwBars"></div>`) + panel("Ratings count", "The closest public signal of downloads", `<div id="rtBars"></div>`) + `</div>`;
+  v.innerHTML = h;
+  visibilityChart($("#visChart"), $("#lg"), idx, field.slice(0, 4).map(f => f.x.id).concat(m.id));
+  hbar($("#kwBars"), field.map(f => f.x).map(x => ({label: x.me ? "You" : x.name, value: ranked(x.id, last), hl: x.me})).sort((p, q) => q.value - p.value));
+  hbar($("#rtBars"), [...d.apps].sort((p, q) => q.ratings - p.ratings).map(x => ({label: x.me ? "You" : x.name, value: x.ratings, hl: x.me})));
+};
+
+function visibilityChart(el, lg, idx, defaults) {
+  const d = D();
+  if (!S.visInit) { S.visInit = true; d.apps.forEach(a => { if (!defaults.includes(a.id)) S.hidden.add(a.id); }); }
+  const paint = () => {
+    lg.innerHTML = d.apps.map(a => `<span class="lg ${S.hidden.has(a.id) ? "off" : ""}" data-id="${a.id}"><i style="background:${colorOf(a)}"></i>${esc(a.me ? "You" : a.name)}</span>`).join("");
+    lg.querySelectorAll(".lg").forEach(n => n.onclick = () => { const id = n.dataset.id; S.hidden.has(id) ? S.hidden.delete(id) : S.hidden.add(id); paint(); });
+    draw(el, () => lineChart(el, {days: idx.map(i => d.days[i]), yMax: null,
+      series: d.apps.filter(a => !S.hidden.has(a.id)).map(a => ({name: a.me ? "You" : a.name, color: colorOf(a), bold: a.me, values: idx.map(i => vis(a.id, i))}))}));
+  };
+  paint();
+}
+
+function aiPanel() {
+  const ai = D().ai;
+  if (ai && ai.actions && ai.actions.length) {
+    const meta = [["title", "Title"], ["subtitle", "Subtitle"], ["keywords", "Keyword field"]].filter(([k]) => ai[k]);
+    return panel("Do today", "Claude's priorities from today's data", `<ol class="list">${ai.actions.map(x => `<li>${esc(x)}</li>`).join("")}</ol>` +
+      (meta.length ? `<div class="code"><b>Proposed metadata</b><br>${meta.map(([k, l]) => `${l} (${ai[k].length}): <code>${esc(ai[k])}</code>`).join("<br>")}${ai.why ? `<div class="hint" style="margin:6px 0 0">${esc(ai.why)}</div>` : ""}</div>` : ""), "ai");
+  }
+  if (D().ai_error) return panel("Do today", "", `<div class="hint" style="margin:0">AI suggestions failed today: ${esc(D().ai_error)}. Top up the Anthropic credit to get them back.</div>`, "ai");
+  return "";
+}
+
+VIEWS.keywords = v => {
+  const d = D(), m = me(), idx = rangeIdx(), last = idx[idx.length - 1], first = idx[0], prev = idx.length > 1 ? idx[idx.length - 2] : null;
+  const rows = d.keywords.map(k => {
+    const series = idx.map(i => rk(m.id, k, i));
+    const rr = series.filter(Boolean);
+    const rivals = d.apps.filter(a => !a.me).map(a => ({a, r: rk(a.id, k, last)})).filter(x => x.r).sort((p, q) => p.r - q.r);
+    const top = ((d.serp[S.country] || {})[k] || []);
+    return {k, rank: rk(m.id, k, last), d1: prev != null ? rankMove(rk(m.id, k, last), rk(m.id, k, prev)) : null,
+            dr: idx.length > 1 ? rankMove(rk(m.id, k, last), rk(m.id, k, first)) : null,
+            best: rr.length ? Math.min(...rr) : null, avg: rr.length ? Math.round(rr.reduce((s, x) => s + x, 0) / rr.length) : null,
+            series, rival: rivals[0], leader: top[0], rivalsRanked: rivals.length};
+  });
+  const key = S.kwSort[0], dir = S.kwSort[1];
+  const num = x => x == null ? Infinity : (x === "new" ? -1e6 : x === "out" ? 1e6 : (typeof x === "number" ? x : Infinity));
+  const sortv = {k: r => r.k, rank: r => num(r.rank), d1: r => -num(r.d1 === null ? null : (typeof r.d1 === "number" ? r.d1 : r.d1)), best: r => num(r.best), rivals: r => -r.rivalsRanked};
+  rows.sort((p, q) => { const a = sortv[key](p), b = sortv[key](q); return (a < b ? -1 : a > b ? 1 : p.k.localeCompare(q.k)) * dir; });
+  const shown = rows.filter(r => r.k.includes(S.kwSearch.toLowerCase()));
+  const th = (id, label, cls = "") => `<th class="s ${cls}" data-s="${id}">${label} <span class="ar">${S.kwSort[0] === id ? (S.kwSort[1] > 0 ? "▲" : "▼") : ""}</span></th>`;
+  const rankedNow = rows.filter(r => r.rank).length;
+  let h = `<div class="kpis">
+    <div class="kpi"><div class="l">Ranked (top 200)</div><div class="v">${rankedNow}<small>/${rows.length}</small></div><div class="n">${C()} · newest day</div></div>
+    <div class="kpi"><div class="l">In top 10</div><div class="v">${rows.filter(r => r.rank && r.rank <= 10).length}</div><div class="n">keywords</div></div>
+    <div class="kpi"><div class="l">In top 50</div><div class="v">${rows.filter(r => r.rank && r.rank <= 50).length}</div><div class="n">keywords</div></div>
+    <div class="kpi"><div class="l">Rivals rank, you don't</div><div class="v">${rows.filter(r => !r.rank && r.rivalsRanked).length}</div><div class="n">keyword gaps</div></div></div>`;
+  h += `<section class="panel"><div class="ph"><div class="grow"><h3>Keyword ranks (${C()})</h3><div class="hint">Rank in the top 200 search results. Click a keyword for its history and today's top 10.</div></div>
+    <input class="search" id="kwq" placeholder="Search keywords" value="${esc(S.kwSearch)}"></div><div class="tw"><table id="kwt" class="names"><thead><tr>${th("k", "Keyword")}${th("rank", "Rank", "n")}${th("d1", "1 day", "n")}<th class="n">${S.range === "all" ? "All" : S.range + "D"}</th>${th("best", "Best", "n")}<th>Trend</th><th>Best rival</th>${th("rivals", "Rivals ranked", "n")}<th>#1 today</th></tr></thead><tbody>` +
+    shown.map(r => `<tr class="click ${S.openKw === r.k ? "open" : ""}" data-k="${esc(r.k)}"><td><b>${esc(r.k)}</b></td><td class="n">${rankTxt(r.rank)}</td><td class="n">${delta(r.d1)}</td><td class="n">${delta(r.dr)}</td><td class="n">${rankTxt(r.best)}</td><td>${spark(r.series)}</td>
+      <td>${r.rival ? `<span class="dot" style="background:${colorOf(r.rival.a)}"></span>${esc(r.rival.a.name)} ${rankTxt(r.rival.r)}` : '<span class="na">–</span>'}</td><td class="n">${r.rivalsRanked}</td>
+      <td style="color:var(--ink2);font-size:12.5px">${r.leader ? esc(r.leader.title) : "–"}</td></tr>` +
+      (S.openKw === r.k ? `<tr><td colspan="9" style="background:#fbfcfe;padding:14px"><div class="g2" style="grid-template-columns:2fr 1fr"><div><b>Rank over time: ${esc(r.k)}</b><div class="hint">You and every tracked rival that ranks for it (lower is better)</div><div class="chart" id="kwChart"></div></div><div><b>Top 10 today (${C()})</b><div class="hint">App Store search results</div><div class="serp">${(((d.serp[S.country] || {})[r.k]) || []).map(x => `<div class="p">${x.pos}</div><div class="${x.id === m.id ? "me" : ""}">${esc(x.title)}${x.id === m.id ? " (you)" : ""}</div>`).join("") || '<div></div><div class="na">not saved for this storefront</div>'}</div></div></div></td></tr>` : "")).join("") +
+    `</tbody></table></div>${shown.length ? "" : '<div class="empty">No keyword matches</div>'}</section>`;
+  v.innerHTML = h;
+  $("#kwq").oninput = e => { S.kwSearch = e.target.value; const pos = e.target.selectionStart; render(); const q = $("#kwq"); q.focus(); q.setSelectionRange(pos, pos); };
+  v.querySelectorAll("th.s").forEach(t => t.onclick = () => { const s = t.dataset.s; S.kwSort = [s, S.kwSort[0] === s ? -S.kwSort[1] : 1]; render(); });
+  v.querySelectorAll("tr.click").forEach(t => t.onclick = () => { S.openKw = S.openKw === t.dataset.k ? null : t.dataset.k; const y = window.scrollY; render(); window.scrollTo({top:y}); });
+  if (S.openKw && $("#kwChart")) {
+    const el = $("#kwChart"), k = S.openKw;
+    draw(el, () => lineChart(el, {invert: true, height: 240, days: idx.map(i => d.days[i]),
+      series: d.apps.map(a => ({name: a.me ? "You" : a.name, color: colorOf(a), bold: a.me, values: idx.map(i => rk(a.id, k, i))}))}));
+  }
+};
+
+VIEWS.competitors = v => {
+  const d = D(), idx = rangeIdx(), last = idx[idx.length - 1], first = idx[0];
+  const rows = d.apps.map(a => {
+    const b = bestOf(a.id, last), r0 = ratingsAt(a, d.days[first]);
+    const upd = a.updated ? Math.round((new Date(d.day) - new Date(a.updated)) / 864e5) : null;
+    return {a, vis: vis(a.id, last), visD: idx.length > 1 ? vis(a.id, last) - vis(a.id, first) : null, kw: ranked(a.id, last),
+            best: b ? b.r : null, rating: a.rating, ratings: a.ratings, gained: r0 != null ? a.ratings - r0 : null, upd,
+            shots: a.screenshots, langs: a.languages, version: a.version};
+  });
+  const [key, dir] = S.compSort;
+  rows.sort((p, q) => { const x = p[key] ?? -Infinity, y = q[key] ?? -Infinity; return (x < y ? -1 : x > y ? 1 : 0) * dir; });
+  const th = (id, label) => `<th class="s n" data-s="${id}">${label} <span class="ar">${key === id ? (dir > 0 ? "▲" : "▼") : ""}</span></th>`;
+  let h = panel(`Visibility over time (${C()})`, "Click names to show or hide apps", `<div class="legend" id="lg"></div><div class="chart" id="visChart"></div>`);
+  h += `<section class="panel"><h3>You vs competitors (${C()})</h3><div class="hint">Click a column to sort. Ratings gained = in the selected range (their download signal). Listing details from the US storefront.</div><div class="tw"><table class="names"><thead><tr><th>App</th>${th("vis", "Visibility")}${th("visD", "Change")}${th("kw", "Keywords")}${th("best", "Best")}${th("rating", "Rating")}${th("ratings", "Ratings")}${th("gained", "Gained")}<th>Version</th>${th("upd", "Updated")}${th("shots", "Shots")}${th("langs", "Langs")}</tr></thead><tbody>` +
+    rows.map(r => `<tr class="${r.a.me ? "me" : ""}"><td><span class="dot" style="background:${colorOf(r.a)}"></span><b>${esc(r.a.me ? "You · " + r.a.name : r.a.name)}</b>${r.a.url ? ` <a href="${esc(r.a.url)}" target="_blank" rel="noopener" title="App Store">↗</a>` : ""}<div style="color:var(--muted);font-size:12px">${esc(r.a.seller || "")}</div></td>
+      <td class="n">${r.vis.toFixed(1)}</td><td class="n">${delta(r.visD)}</td><td class="n">${r.kw}/${d.keywords.length}</td><td class="n">${rankTxt(r.best)}</td><td class="n">${r.rating ? r.rating.toFixed(1) + "★" : "–"}</td><td class="n">${r.ratings.toLocaleString()}</td><td class="n">${r.gained ? delta(r.gained) : ""}</td><td>${esc(r.version)}</td><td class="n">${r.upd == null ? "–" : r.upd + "d"}</td><td class="n">${r.shots}</td><td class="n">${r.langs}</td></tr>`).join("") + `</tbody></table></div></section>`;
+  h += `<div class="g2">` + panel("Ratings gained", "In the selected range", `<div id="gainBars"></div>`) + panel("Store languages", "More languages = shows and ranks in more stores", `<div id="langBars"></div>`) + `</div>`;
+  v.innerHTML = h;
+  v.querySelectorAll("th.s").forEach(t => t.onclick = () => { const s = t.dataset.s; S.compSort = [s, S.compSort[0] === s ? -S.compSort[1] : -1]; render(); });
+  const top = d.apps.map(a => ({a, v: vis(a.id, last)})).sort((p, q) => q.v - p.v).slice(0, 4).map(x => x.a.id);
+  visibilityChart($("#visChart"), $("#lg"), idx, top.concat(me().id));
+  hbar($("#gainBars"), rows.map(r => ({label: r.a.me ? "You" : r.a.name, value: Math.max(0, r.gained || 0), hl: r.a.me})).sort((p, q) => q.value - p.value));
+  hbar($("#langBars"), d.apps.map(a => ({label: a.me ? "You" : a.name, value: a.languages, hl: a.me})).sort((p, q) => q.value - p.value));
+};
+
+VIEWS.storefronts = v => {
+  const d = D(), m = me(), idx = rangeIdx(), last = idx[idx.length - 1], first = idx[0];
+  let h = `<div class="g3">` + d.countries.map(c => {
+    const b = bestOf(m.id, last, c), series = idx.map(i => ranked(m.id, i, c));
+    return panel(`${c.toUpperCase()} storefront`, "", `<div class="store"><div class="big">${ranked(m.id, last, c)}<small style="font-size:14px;color:var(--ink2);font-weight:500">/${d.keywords.length} ranked</small> ${idx.length > 1 ? delta(ranked(m.id, last, c) - ranked(m.id, first, c)) : ""}</div>
+      <div style="color:var(--ink2)">Visibility ${vis(m.id, last, c).toFixed(1)} · best ${b ? `<b>${esc(b.k)}</b> #${b.r}` : "–"}</div><div class="chart" id="st_${c}" style="margin-top:6px"></div></div>`);
+  }).join("") + `</div><div class="gap"></div>`;
+  const shade = r => !r ? "" : r <= 10 ? "background:#1d5fae;color:#fff" : r <= 30 ? "background:#4a8ee0;color:#fff" : r <= 75 ? "background:#a9cbf3" : r <= 150 ? "background:#d9e8fa" : "background:#eef4fd";
+  h += panel("Keyword × storefront", "Your rank on the newest day; darker = higher. Empty = not in the top 200.",
+    `<div class="tw"><table class="heat"><thead><tr><th>Keyword</th>${d.countries.map(c => `<th class="n" style="text-align:center">${c.toUpperCase()}</th>`).join("")}</tr></thead><tbody>` +
+    d.keywords.map(k => `<tr><td>${esc(k)}</td>${d.countries.map(c => { const r = rk(m.id, k, last, c); return `<td class="h" style="${shade(r)}">${r ? "#" + r : '<span class="na">·</span>'}</td>`; }).join("")}</tr>`).join("") + `</tbody></table></div>`);
+  v.innerHTML = h;
+  d.countries.forEach(c => { const el = $("#st_" + c); draw(el, () => lineChart(el, {height: 120, days: idx.map(i => d.days[i]), series: [{name: "Ranked keywords", color: SERIES[0], bold: true, values: idx.map(i => ranked(m.id, i, c))}]})); });
+};
+
+VIEWS.changes = v => {
+  const d = D();
+  const cut = rangeDates().from;
+  const list = d.timeline.filter(e => e.day >= cut && (S.changeApp === "all" || e.app === S.changeApp));
+  let h = `<section class="panel"><h3>What changed (last ${S.range === "all" ? 180 : S.range} days)</h3><div class="hint">Title, subtitle, description, versions, price, screenshots, languages and ratings for every tracked app (US listing)</div>
+    <div class="legend"><span class="lg ${S.changeApp === "all" ? "" : "off"}" data-a="all">All apps</span>${d.apps.map(a => `<span class="lg ${S.changeApp === a.id ? "" : "off"}" data-a="${a.id}"><i style="background:${colorOf(a)}"></i>${esc(a.me ? "You" : a.name)}</span>`).join("")}</div>` +
+    (list.length ? list.map(e => { const ap = appById(e.app); return `<div class="tl"><div class="d">${fmtDay(e.day)}</div><div class="a"><span class="dot" style="background:${colorOf(ap)}"></span>${esc(ap.me ? "You" : ap.name)}</div><div>${esc(e.change)}</div></div>`; }).join("") : '<div class="empty">No changes saved yet</div>') + `</section>`;
+  v.innerHTML = h;
+  v.querySelectorAll("[data-a]").forEach(n => n.onclick = () => { S.changeApp = n.dataset.a; render(); });
+};
+
+VIEWS.opportunities = v => {
+  const d = D(), m = me();
+  const last = d.days.length - 1;
+  const gaps = d.keywords.filter(k => !rk(m.id, k, last)).map(k => ({k, rivals: d.apps.filter(a => !a.me && rk(a.id, k, last)).map(a => ({a, r: rk(a.id, k, last)})).sort((p, q) => p.r - q.r)})).filter(x => x.rivals.length);
+  let h = aiPanel();
+  h += panel("Ideas for future updates", "From the competitor comparison" + (d.ai ? " and Claude" : ""), d.ideas.length ? `<ol class="list">${d.ideas.map(x => `<li>${esc(x)}</li>`).join("")}</ol>` : '<div class="empty">None today</div>');
+  h += panel(`Keyword gaps (${C()})`, "Keywords where rivals rank and you don't", gaps.length ? `<table>${gaps.map(g => `<tr><td><b>${esc(g.k)}</b></td><td>${g.rivals.map(x => `<span class="tag"><span class="dot" style="background:${colorOf(x.a)}"></span>${esc(x.a.name)} #${x.r}</span>`).join("")}</td></tr>`).join("")}</table>` : '<div class="empty">No gaps</div>');
+  h += `<div class="g2">` + panel("Words competitors use that you don't", "Number = how many rivals use it in their listing", d.gaps.map(([w, n]) => `<span class="tag">${esc(w)} <b>${n}</b></span>`).join("") || '<div class="empty">None</div>')
+    + panel("Keyword ideas (App Store autocomplete)", "Green = new today", d.hints.map(t => `<span class="tag ${d.new_hints.includes(t) ? "new" : ""}">${esc(t)}</span>`).join("") || '<div class="empty">None today</div>') + `</div><div class="gap"></div>`;
+  h += panel("What competitors shipped recently", "Release notes from the last 60 days", d.shipped.length ? d.shipped.map(s => `<div class="tl"><div class="a" style="width:220px">${esc(s.name)}<div style="color:var(--muted);font-weight:400;font-size:12px">v${esc(s.version)} · ${s.days}d ago</div></div><div>${esc(s.notes)}</div></div>`).join("") : '<div class="empty">Nothing in the last 60 days</div>');
+  v.innerHTML = h;
+};
+
+VIEWS.market = v => {
+  const all = D().market;
+  const mc = all && (all[S.country] || all.us || Object.values(all)[0]);
+  if (!mc) { v.innerHTML = panel("Market trends", "", '<div class="empty">Market data starts with the next daily run.</div>'); return; }
+  const country = all[S.country] ? S.country.toUpperCase() : Object.keys(all).find(k => all[k] === mc).toUpperCase();
+  const note = all[S.country] ? "" : `<div class="hint">Market data is collected for ${country} only; showing ${country}.</div>`;
+  const kind = S.chart || "free";
+  const items = mc.charts[kind] || [];
+  const labels = {free: "Top free", paid: "Top paid", grossing: "Top grossing"};
+  const newIn = items.filter(x => x.move === "new");
+  const climbers = items.filter(x => typeof x.move === "number" && x.move > 0).sort((a, b) => b.move - a.move).slice(0, 8);
+  const fresh = items.filter(x => x.age != null && x.age <= 30).sort((a, b) => a.age - b.age);
+  const genres = {}; items.forEach(x => genres[x.genre] = (genres[x.genre] || 0) + 1);
+  const gsorted = Object.entries(genres).sort((a, b) => b[1] - a[1]);
+  const s = mc.search;
+  const mover = x => x.move === "new" ? '<span class="chip up">new</span>' : (typeof x.move === "number" ? delta(x.move) : "");
+  const appLink = x => `<a href="https://apps.apple.com/${country.toLowerCase()}/app/id${x.id}" target="_blank" rel="noopener" style="color:inherit;text-decoration:none"><b>${esc(x.name)}</b></a>`;
+  const mini = list => list.length ? `<table>${list.map(x => `<tr><td class="n" style="width:42px">#${x.pos}</td><td>${appLink(x)}<div style="color:var(--muted);font-size:12px">${esc(x.genre)}${x.age != null ? " · " + x.age + "d old" : ""}</div></td><td class="n">${mover(x)}</td></tr>`).join("")}</table>` : '<div class="empty">None today</div>';
+  let h = note + `<div class="ph" style="margin-bottom:14px"><div class="grow"><div class="hint" style="margin:0">App Store ${country} · top 100 games · ${fmtDay(mc.day)}${mc.prev ? " · changes vs " + fmtDay(mc.prev) : " · changes appear from the second day"}</div></div>
+    <div class="seg" id="chartSeg">${Object.keys(labels).map(k => `<button data-c="${k}" class="${k === kind ? "on" : ""}">${labels[k]}</button>`).join("")}</div></div>`;
+  h += `<div class="kpis">
+    <div class="kpi"><div class="l">New in chart today</div><div class="v">${mc.prev ? newIn.length : "–"}</div><div class="n">${labels[kind]}</div></div>
+    <div class="kpi"><div class="l">Fresh releases</div><div class="v">${fresh.length}</div><div class="n">released in the last 30 days</div></div>
+    <div class="kpi"><div class="l">Top genre</div><div class="v" style="font-size:22px">${gsorted[0] ? esc(gsorted[0][0]) : "–"}</div><div class="n">${gsorted[0] ? gsorted[0][1] + " of " + items.length + " games" : ""}</div></div>
+    <div class="kpi"><div class="l">Most searched type</div><div class="v" style="font-size:22px">${s && s.types[0] ? esc(s.types[0].type) : "–"}</div><div class="n">from App Store search suggestions</div></div></div>`;
+  h += `<div class="g3">` + panel("New in the chart", `Entered the ${labels[kind].toLowerCase()} 100 today`, mini(newIn.slice(0, 10)))
+     + panel("Biggest climbers", "Places gained since the day before", mini(climbers))
+     + panel("Fresh releases", "Games under 30 days old in the chart", mini(fresh.slice(0, 10))) + `</div><div class="gap"></div>`;
+  h += `<div class="g2">` + panel(`Genre mix: ${labels[kind].toLowerCase()}`, "How many of the 100 games are in each App Store genre", `<div id="genreBars"></div>`)
+     + panel("Genre trend", kind === "grossing" ? "Shown for the free chart" : `Games per genre in the ${labels[kind].toLowerCase()} 100, by day`, `<div class="chart" id="genreChart"></div>`) + `</div><div class="gap"></div>`;
+  const q = (S.chartQ || "").toLowerCase();
+  h += `<section class="panel"><div class="ph"><div class="grow"><h3>${labels[kind]} games (${country})</h3><div class="hint">Click a name for its App Store page. Trend = chart position over time.</div></div><input class="search" id="chq" placeholder="Search games or genres" value="${esc(S.chartQ || "")}"></div><div class="tw"><table><thead><tr><th class="n">#</th><th class="n">Move</th><th>Game</th><th>Genre</th><th class="n">Rating</th><th class="n">Ratings</th><th class="n">Released</th>${kind === "paid" ? '<th class="n">Price</th>' : ""}<th>Trend</th></tr></thead><tbody>` +
+    items.filter(x => !q || (x.name + " " + x.genre + " " + (x.artist || "")).toLowerCase().includes(q)).map(x =>
+      `<tr><td class="n"><span class="rank">${x.pos}</span></td><td class="n">${mover(x)}</td><td>${appLink(x)}${x.first_time ? ' <span class="chip up">first time</span>' : ""}<div style="color:var(--muted);font-size:12px">${esc(x.artist || "")}</div></td><td>${esc(x.genre)}</td><td class="n">${x.rating ? x.rating.toFixed(1) + "★" : "–"}</td><td class="n">${(x.ratings || 0).toLocaleString()}</td><td class="n">${x.released ? fmtDay(x.released) + (x.age != null && x.age <= 60 ? ` <span class="chip up">${x.age}d</span>` : ` <span style="color:var(--muted);font-size:12px">${x.released.slice(0, 4)}</span>`) : "–"}</td>${kind === "paid" ? `<td class="n">$${x.price.toFixed(2)}</td>` : ""}<td>${spark(x.hist, 90, 22)}</td></tr>`).join("") +
+    `</tbody></table></div></section>`;
+  if (s) {
+    h += `<section class="panel"><h3>What players search for (${country})</h3><div class="hint">Apple doesn't publish search volume. This uses the App Store's own search suggestions for broad searches ("games for", "games like", "free games", ...), which Apple orders by how often people type them. Score = how high and how often a game type appears. ${s.week_day ? "Change vs " + fmtDay(s.week_day) + "." : "Changes appear after a week of data."}</div>
+      <div class="g2"><div><b>Game types searched</b><div id="typeBars" style="margin-top:8px"></div></div><div><b>Type trend</b><div class="hint">Score per day, top 5 types</div><div class="chart" id="typeChart"></div></div></div></section>`;
+    const seedCard = sd => `<div class="panel" style="margin:0"><h3 style="font-size:14px">"${esc(sd)}…"</h3><div class="hint">top suggestions, most typed first</div>${(s.seeds[sd] || []).map(x => `<div style="display:flex;gap:8px;align-items:center;padding:3px 0;font-size:13px"><span style="color:var(--muted);width:18px;text-align:right">${x.pos}</span><span style="flex:1">${esc(x.term)}</span>${x.new ? '<span class="chip up">new</span>' : (x.move ? delta(x.move) : "")}</div>`).join("")}</div>`;
+    h += `<section class="panel"><h3>Broad game searches</h3><div class="hint">What players type after these words today. Green "new" = not suggested before.</div><div class="g3">${s.broad.map(seedCard).join("")}</div></section>`;
+    if (s.niche.length) h += `<section class="panel"><h3>Searches around your genre</h3><div class="hint">Memory, brain, detective, mystery and puzzle searches: ideas for keywords and features.</div><div class="g3">${s.niche.map(seedCard).join("")}</div></section>`;
+  }
+  v.innerHTML = h;
+  v.querySelectorAll("#chartSeg button").forEach(b => b.onclick = () => { S.chart = b.dataset.c; render(); });
+  $("#chq").oninput = e => { S.chartQ = e.target.value; const p = e.target.selectionStart, y = window.scrollY; render(); window.scrollTo({top: y}); const el = $("#chq"); el.focus(); el.setSelectionRange(p, p); };
+  hbar($("#genreBars"), gsorted.slice(0, 12).map(([g, n], i) => ({label: g, value: n, color: i < SERIES.length ? SERIES[i] : OTHER})));
+  const shareKind = kind === "grossing" ? "free" : kind, share = mc.share[shareKind] || {}, sdays = Object.keys(share).sort();
+  const topG = gsorted.slice(0, 5).map(x => x[0]), gel = $("#genreChart");
+  draw(gel, () => lineChart(gel, {height: 240, days: sdays, series: topG.map((g, i) => ({name: g, color: SERIES[i], values: sdays.map(d => share[d][g] || 0)}))}));
+  if (s) {
+    hbar($("#typeBars"), s.types.slice(0, 12).map((t, i) => ({label: t.type, value: t.score, hl: i === 0})));
+    const td = Object.keys(s.type_series).sort(), top5 = s.types.slice(0, 5).map(t => t.type), tel = $("#typeChart");
+    draw(tel, () => lineChart(tel, {height: 240, days: td, series: top5.map((t, i) => ({name: t, color: SERIES[i], values: td.map(d => s.type_series[d][t] || 0)}))}));
+  }
+};
+
+VIEWS.analytics = v => {
+  const a = D().analytics || {status: "not_configured"};
+  if (a.status !== "ok") {
+    const msg = {
+      not_configured: "App Store Connect isn't connected for this game.",
+      not_enabled: "Analytics reports aren't switched on yet. Run <code>tools/enable_analytics.py</code> once with the Admin key (on the Mac); the bot downloads the reports every day after that.",
+      waiting: "Analytics reports are switched on. Apple prepares the first ones within 1-2 days; this page fills in automatically.",
+      error: "The last download of analytics reports failed; it retries on the next run.",
+    }[a.status] || "No analytics yet.";
+    v.innerHTML = panel("App Store analytics", "Impressions, product page views, conversion, downloads by source, sessions, deletions and crashes from App Store Connect", `<p>${msg}</p>`);
+    return;
+  }
+  let from = "0000";
+  if (S.range !== "all") { const c = new Date(D().day + "T00:00:00Z"); c.setUTCDate(c.getUTCDate() - (+S.range - 1)); from = c.toISOString().slice(0, 10); }
+  const rows = a.series.filter(x => x.day >= from), days = rows.map(x => x.day);
+  const sum = k => rows.reduce((s, x) => s + (x[k] || 0), 0);
+  const imp = sum("impressions"), impU = sum("impressions_unique"), pv = sum("page_views"), pvU = sum("page_views_unique");
+  const fd = sum("first_downloads"), rd = sum("redownloads");
+  const conv = (impU || imp) ? (100 * (fd + rd) / (impU || imp)) : null;
+  const tapRate = (impU || imp) ? (100 * (pvU || pv) / (impU || imp)) : null;
+  const k = (l, val, n) => `<div class="kpi"><div class="l">${l}</div><div class="v">${val}</div><div class="n">${n}</div></div>`;
+  let h = `<div class="kpis">
+    ${k("Impressions", Math.round(imp).toLocaleString(), impU ? Math.round(impU).toLocaleString() + " unique" : "times shown in the App Store")}
+    ${k("Product page views", Math.round(pv).toLocaleString(), pvU ? Math.round(pvU).toLocaleString() + " unique" : "")}
+    ${k("Page view rate", tapRate == null ? "–" : tapRate.toFixed(1) + "%", "page views ÷ impressions")}
+    ${k("Conversion rate", conv == null ? "–" : conv.toFixed(1) + "%", "downloads ÷ unique impressions")}
+    ${k("First-time downloads", Math.round(fd).toLocaleString(), Math.round(rd) + " re-downloads")}
+    ${k("Sessions", Math.round(sum("sessions")).toLocaleString(), Math.round(sum("active_devices")).toLocaleString() + " device-days")}
+    ${k("Deletions", Math.round(sum("deletions")).toLocaleString(), Math.round(sum("installs")).toLocaleString() + " installs")}
+    ${k("Crashes", Math.round(sum("crashes")).toLocaleString(), "")}</div>`;
+  h += panel("Impressions and product page views", "Per day. Hover for exact values.", `<div class="chart" id="anFunnel"></div>`);
+  h += `<div class="g2">` + panel("Conversion rate", "Downloads ÷ unique impressions, per day (%)", `<div class="chart" id="anConv"></div>`)
+     + panel("Downloads per day", "First-time downloads", `<div class="chart" id="anDl"></div>`) + `</div><div class="gap"></div>`;
+  const src = (m, t, hint) => panel(t, hint, `<div id="src_${m}"></div>`);
+  h += `<div class="g3">` + src("impressions", "Impressions by source", "Search, browse, web and app referrers")
+     + src("page_views", "Page views by source", "Where people came from")
+     + src("first_downloads", "Downloads by source", "Which source turns into installs") + `</div><div class="gap"></div>`;
+  h += `<div class="g2">` + panel("Top countries", "First-time downloads, whole saved history", `<div id="anTerr"></div>`)
+     + panel("Sessions and deletions", "Per day", `<div class="chart" id="anUse"></div>`) + `</div>`;
+  h += `<div class="hint" style="margin-top:10px">Source: App Store Connect Analytics Reports. Apple adds noise to small numbers for privacy, and unique counts summed over sources are approximate.</div>`;
+  v.innerHTML = h;
+  const line = (el, series, unit = "") => draw(el, () => lineChart(el, {days, unit, series: series.map(([n, key, c]) => ({name: n, color: c, values: rows.map(x => x[key] ?? null)}))}));
+  line($("#anFunnel"), [["Impressions", "impressions", SERIES[0]], ["Product page views", "page_views", SERIES[1]]]);
+  line($("#anConv"), [["Conversion", "conversion", SERIES[2]]], "%");
+  draw($("#anDl"), () => vbar($("#anDl"), rows.map(x => [x.day, Math.round(x.first_downloads || 0)])));
+  line($("#anUse"), [["Sessions", "sessions", SERIES[0]], ["Deletions", "deletions", SERIES[7]]]);
+  for (const m of ["impressions", "page_views", "first_downloads"]) {
+    const list = (a.sources[m] || []).slice(0, 8);
+    const el = $("#src_" + m);
+    if (!list.length) el.innerHTML = '<div class="empty">No data</div>';
+    else hbar(el, list.map(([s, n], i) => ({label: s, value: Math.round(n), color: i < SERIES.length ? SERIES[i] : OTHER})));
+  }
+  const t = (a.territories.first_downloads || []);
+  if (t.length) hbar($("#anTerr"), t.map(([c, n], i) => ({label: c, value: Math.round(n), hl: i === 0})));
+  else $("#anTerr").innerHTML = '<div class="empty">No data</div>';
+};
+
+const stars = n => `<span style="color:#eda100;letter-spacing:1px">${"★".repeat(n)}</span><span style="color:#d6d7de">${"★".repeat(5 - n)}</span>`;
+VIEWS.reviews = v => {
+  const R = D().reviews;
+  if (!R) { v.innerHTML = panel("Ratings & reviews", "", '<div class="empty">Reviews start with the next run.</div>'); return; }
+  const m = R.mine, st = m.store || {}, cs = Object.keys(st);
+  const total = cs.reduce((s, c) => s + ((st[c] || {}).count || 0), 0);
+  const prim = st[S.country] || st.us || {};
+  const k = (l, val, n) => `<div class="kpi"><div class="l">${l}</div><div class="v">${val}</div><div class="n">${n}</div></div>`;
+  let h = `<div class="kpis">
+    ${k("Store rating (" + esc((st[S.country] ? S.country : "us").toUpperCase()) + ")", prim.rating ? prim.rating.toFixed(1) + " ★" : "–", (prim.count || 0).toLocaleString() + " ratings")}
+    ${k("Ratings, all tracked stores", total.toLocaleString(), cs.length + " storefronts")}
+    ${k("Written reviews", m.n.toLocaleString(), m.avg ? "average " + m.avg + " ★" : "none yet")}
+    ${k("New today", m.new_today || 0, m.latest ? "latest " + fmtDay(m.latest) : "")}</div>`;
+  const me = D().apps.find(a => a.me);
+  h += `<div class="g2">` + panel("Ratings over time", "Your rating count in the main storefront", `<div class="chart" id="rvCount"></div>`)
+     + panel("Ratings by storefront", "Average and count per country", cs.length ? `<table><tr><th>Store</th><th>Rating</th><th style="text-align:right">Ratings</th></tr>${cs.map(c =>
+       `<tr><td>${esc(c.toUpperCase())}</td><td>${st[c].rating ? st[c].rating.toFixed(2) + " ★" : "–"}</td><td style="text-align:right">${(st[c].count || 0).toLocaleString()}</td></tr>`).join("")}</table>` : '<div class="empty">No data</div>') + `</div><div class="gap"></div>`;
+  const revRow = r => `<div style="padding:9px 0;border-bottom:1px solid #eceef3"><div>${stars(r.rating)} <span class="hint">${esc((r.country || "").toUpperCase())} · ${fmtDay(r.day)}${r.version ? " · v" + esc(r.version) : ""}${r.app ? " · <b>" + esc(r.app) + "</b>" : ""}</span></div>
+    <div><b>${esc(r.title)}</b> ${esc(r.body)}</div>${r.reply ? `<div class="hint" style="margin-top:4px">↳ Your reply: ${esc(r.reply)}</div>` : ""}</div>`;
+  h += panel("Your reviews", "Newest first, from App Store Connect (every country)", m.reviews.length ? m.reviews.map(revRow).join("") : '<div class="empty">No written reviews yet.</div>');
+  const ins = R.insights;
+  if (ins && !ins.error) {
+    const pill = (t, c) => `<span class="tag" style="background:${c}1a;color:${c};border-color:${c}55">${esc(t)}</span>`;
+    const imp = {high: "#1baf7a", medium: "#eda100", low: "#9a9ca8"};
+    let a = ins.summary ? `<p style="font-size:15px">${esc(ins.summary)}</p>` : "";
+    a += (ins.gaps || []).map((g, i) => `<div style="padding:10px 0;border-bottom:1px solid #eceef3"><b>${i + 1}. ${esc(g.gap)}</b> ${pill((g.impact || "") + " impact", imp[g.impact] || "#9a9ca8")} ${pill("effort " + (g.effort || "?"), "#2a78d6")}${g.already_covered ? " " + pill("already in Memory Snap", "#008300") : ""}
+      <div style="margin-top:4px">→ ${esc(g.idea)}</div><div class="hint">${esc(g.why || "")}</div></div>`).join("");
+    h += panel("Gaps and ideas from rivals' reviews", "Claude's weekly analysis" + (R.insights_day ? " · " + fmtDay(R.insights_day) : ""), a, "ai");
+    const list = (t, xs) => xs && xs.length ? `<ul class="list" style="padding-left:18px">${xs.map(x => `<li>${x}</li>`).join("")}</ul>` : '<div class="empty">None</div>';
+    h += `<div class="g2">` + panel("What players complain about", "Repeated pains in rivals' reviews",
+      list("", (ins.pains || []).map(p => `<b>${esc(p.theme)}</b> <span class="hint">(${esc(p.how_often || "")}; ${esc((p.apps || []).join(", "))})</span><br>${(p.evidence || []).map(q => `<i>"${esc(q)}"</i>`).join(" ")}`)))
+      + panel("What players love", "Strengths to match", list("", (ins.loved || []).map(esc))) + `</div><div class="gap"></div>`;
+    if ((ins.store_angles || []).length) h += panel("Store text angles", "Lines that speak to gaps the game already covers", list("", ins.store_angles.map(esc)));
+    if ((ins.replies || []).length) h += panel("Suggested replies", "For your reviews without a reply (reply in App Store Connect)", ins.replies.map(r => `<div style="padding:8px 0;border-bottom:1px solid #eceef3"><b>${esc(r.title)}</b><div>${esc(r.reply)}</div></div>`).join(""));
+  } else {
+    h += panel("Gaps and ideas from rivals' reviews", "", `<div class="empty">${ins && ins.error ? "The last AI analysis failed (" + esc(ins.error) + "); it retries on the next run." : "Claude's weekly analysis appears after the next run that has rival reviews."}</div>`);
+  }
+  const riv = (R.rivals || []);
+  h += panel("Rivals", "Store rating and the reviews the bot has saved (leaders = apps that most often hold the top 10 of your keywords)",
+    riv.length ? `<table><tr><th>App</th><th>Store rating</th><th style="text-align:right">Saved reviews</th><th>Average</th><th>1-2 ★</th><th>Common complaints</th></tr>${riv.map(r => `<tr><td>${esc(r.name)}${r.leader ? ' <span class="hint">leader</span>' : ""}</td>
+      <td>${r.store && r.store.rating ? r.store.rating.toFixed(1) + " ★ (" + (r.store.count || 0).toLocaleString() + ")" : "–"}</td><td style="text-align:right">${r.n}</td>
+      <td>${r.avg ?? "–"}</td><td>${r.neg_pct == null ? "–" : r.neg_pct + "%"}</td><td>${esc((r.complaints || []).join(", "))}</td></tr>`).join("")}</table>` : '<div class="empty">No rivals yet</div>');
+  h += `<div class="g2">` + panel("Words in 1-2 ★ rival reviews", "How many reviews mention each word or pair",
+      (R.complaints || []).length ? `<div id="rvTerms"></div>` : '<div class="empty">No data</div>')
+     + panel("What players ask for", "Sentences like “I wish…”, “please add…”", (R.wishes || []).length ? R.wishes.map(w => `<div style="padding:6px 0;border-bottom:1px solid #eceef3">${stars(w.rating)} <span class="hint">${esc(w.app)}</span><br>“${esc(w.text)}”</div>`).join("") : '<div class="empty">None found yet</div>') + `</div><div class="gap"></div>`;
+  h += panel("Latest critical rival reviews", "1-2 ★, newest first", (R.negative || []).length ? R.negative.slice(0, 25).map(revRow).join("") : '<div class="empty">None</div>');
+  h += `<div class="hint" style="margin-top:10px">Sources: App Store Connect (your reviews), Apple's public review feed (rivals, newest 50 per page), daily listing snapshots (store ratings). Reviews are players' words, shown as written.</div>`;
+  v.innerHTML = h;
+  if (me && me.ratings_series && me.ratings_series.length) { const el = $("#rvCount"); draw(el, () => lineChart(el, {days: me.ratings_series.map(x => x[0]), series: [{name: "Ratings", color: SERIES[0], values: me.ratings_series.map(x => x[1])}]})); }
+  else $("#rvCount").innerHTML = '<div class="empty">No data</div>';
+  if ((R.complaints || []).length) hbar($("#rvTerms"), R.complaints.map(([t, n], i) => ({label: t, value: n, color: SERIES[7]})));
+};
+
+VIEWS.ingame = v => {
+  const g = D().ingame || {status: "not_configured"};
+  if (g.status !== "ok") {
+    const msg = {
+      not_configured: "Firebase isn't connected for this game. Add <code>firebase: {property_id: …}</code> to the game in <code>config.yaml</code> and the <code>GA_SERVICE_ACCOUNT_JSON</code> secret.",
+      no_key: "Connected in config.yaml, but the <code>GA_SERVICE_ACCOUNT_JSON</code> secret is missing.",
+      error: "The last download from Google Analytics failed; it retries on the next run.",
+      empty: "Connected. No events in Google Analytics yet.",
+    }[g.status] || "No in-game data yet.";
+    v.innerHTML = panel("In-game (Firebase)", "Players, sessions, play time, funnel and revenue from Firebase Analytics", `<p>${msg}</p>`);
+    return;
+  }
+  let from = "0000";
+  if (S.range !== "all") { const c = new Date(D().day + "T00:00:00Z"); c.setUTCDate(c.getUTCDate() - (+S.range - 1)); from = c.toISOString().slice(0, 10); }
+  const rows = g.series.filter(x => x.day >= from), days = rows.map(x => x.day);
+  const sum = k => rows.reduce((s, x) => s + (x[k] || 0), 0), ev = k => rows.reduce((s, x) => s + ((x.events || {})[k] || 0), 0);
+  const act = sum("active"), pct = (a, b) => b ? Math.round(100 * a / b) + "%" : "–";
+  const k = (l, val, n) => `<div class="kpi"><div class="l">${l}</div><div class="v">${val}</div><div class="n">${n}</div></div>`;
+  let h = `<div class="kpis">
+    ${k("Players a day", rows.length ? (act / rows.length).toFixed(1) : "–", "average daily active players")}
+    ${k("New players", Math.round(sum("new")).toLocaleString(), Math.round(sum("returning")).toLocaleString() + " returning player-days")}
+    ${k("Sessions", Math.round(sum("sessions")).toLocaleString(), act ? (sum("sessions") / act).toFixed(1) + " per player a day" : "")}
+    ${k("Play time", act ? (sum("minutes") / act).toFixed(1) + " min" : "–", "per player a day")}
+    ${k("Tutorial finished", pct(ev("tutorial_complete"), ev("tutorial_begin")), Math.round(ev("tutorial_skip")) + " skipped")}
+    ${k("Cases finished", pct(ev("case_end"), ev("case_start")), Math.round(ev("case_start")) + " cases started")}
+    ${k("Rewarded ads", Math.round(ev("ad_reward")).toLocaleString(), Math.round(ev("ad_interstitial")) + " interstitials")}
+    ${k("Revenue", sum("revenue").toFixed(2) + " " + esc(g.currency), Math.round(ev("iap_purchase") || ev("in_app_purchase")) + " purchases")}</div>`;
+  h += panel("Players per day", "Active, new and returning players. Hover for exact values.", `<div class="chart" id="igPlayers"></div>`);
+  h += `<div class="g2">` + panel("Play time", "Minutes of play per active player, per day", `<div class="chart" id="igMin"></div>`)
+     + panel("Platforms", "Active players per day by platform", `<div class="chart" id="igPlat"></div>`) + `</div><div class="gap"></div>`;
+  h += `<div class="g2">` + panel("New-player funnel", `Players who reached each step in the last ${rangeDays()} days`, `<div id="igFunnel"></div>`)
+     + panel("Top countries", `Active players, last ${rangeDays()} days`, `<div id="igCountry"></div>`) + `</div><div class="gap"></div>`;
+  const evs = {}; rows.forEach(x => Object.entries(x.events || {}).forEach(([n, c]) => evs[n] = (evs[n] || 0) + c));
+  const list = Object.entries(evs).sort((a, b) => b[1] - a[1]);
+  h += panel("Game events", "Times each event was logged in the selected range, with the daily trend",
+    list.length ? `<table><tr><th>Event</th><th style="text-align:right">Count</th><th>Trend</th></tr>${list.map(([n, c]) =>
+      `<tr><td><code>${esc(n)}</code></td><td style="text-align:right">${Math.round(c).toLocaleString()}</td><td>${sparkUp(rows.map(x => (x.events || {})[n] || 0))}</td></tr>`).join("")}</table>`
+      : '<div class="empty">No events</div>');
+  h += `<div class="hint" style="margin-top:10px">Source: Firebase Analytics (Google Analytics 4 Data API). The last 2-3 days still grow as late events arrive.</div>`;
+  v.innerHTML = h;
+  const line = (el, series, unit = "") => draw(el, () => lineChart(el, {days, unit, series}));
+  line($("#igPlayers"), [["Active", "active", SERIES[0]], ["New", "new", SERIES[1]], ["Returning", "returning", SERIES[2]]]
+    .map(([n, key, c]) => ({name: n, color: c, values: rows.map(x => x[key])})));
+  line($("#igMin"), [{name: "Minutes per player", color: SERIES[3], values: rows.map(x => x.active ? +(x.minutes / x.active).toFixed(1) : null)}]);
+  const plats = [...new Set(rows.flatMap(x => Object.keys(x.platforms || {})))];
+  line($("#igPlat"), plats.map((p, i) => ({name: p, color: SERIES[i % SERIES.length], values: rows.map(x => (x.platforms || {})[p] || 0)})));
+  const f = g.funnel || [];
+  if (f.some(x => x[1])) hbar($("#igFunnel"), f.map(([l, n], i) => ({label: l, value: Math.round(n), color: SERIES[i % SERIES.length]})));
+  else $("#igFunnel").innerHTML = '<div class="empty">No data</div>';
+  if ((g.countries || []).length) hbar($("#igCountry"), g.countries.map(([c, n], i) => ({label: c, value: Math.round(n), hl: i === 0})));
+  else $("#igCountry").innerHTML = '<div class="empty">No data</div>';
+};
+
+VIEWS.creatives = v => {
+  const c = D().creatives;
+  if (!c || !c.apps) { v.innerHTML = panel("Icon & screenshots", "", '<div class="empty">Creative analysis starts with the next run.</div>'); return; }
+  const me = c.apps.find(a => a.me), rivals = c.apps.filter(a => !a.me);
+  const sw = cols => (cols || []).map(x => `<span title="${x.hex} · ${x.share}%" style="display:inline-block;width:16px;height:16px;border-radius:4px;background:${x.hex};border:1px solid #0001;margin-right:3px"></span>`).join("");
+  const r = c.review;
+  let h = "";
+  if (r && !r.error) {
+    const list = (t, xs) => xs && xs.length ? `<div style="margin-top:8px"><b>${t}</b><ul class="list" style="padding-left:18px">${xs.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>` : "";
+    h += panel("AI creative review", `Claude compared your icon and first screenshots with the top rivals on ${fmtDay(c.review_day)} (refreshed when any of them changes, or weekly)`,
+      `<ol class="list">${(r.top_changes || []).map(x => `<li><b>${esc(x)}</b></li>`).join("")}</ol>${r.vs_rivals ? `<p style="color:var(--ink2)">${esc(r.vs_rivals)}</p>` : ""}
+       <div class="g2"><div class="panel" style="margin:0"><h3>Icon · ${r.icon?.score ?? "–"}/10</h3>${list("Strengths", r.icon?.strengths)}${list("Issues", r.icon?.issues)}${list("Suggestions", r.icon?.suggestions)}</div>
+       <div class="panel" style="margin:0"><h3>Screenshots · ${r.screenshots?.score ?? "–"}/10</h3>${list("Strengths", r.screenshots?.strengths)}${list("Issues", r.screenshots?.issues)}${list("Suggestions", r.screenshots?.suggestions)}</div></div>`, "ai");
+  } else {
+    h += panel("AI creative review", "", `<div class="hint" style="margin:0">${r && r.error ? "Not available: " + esc(r.error) + ". It runs automatically once the Anthropic API has credit." : "Runs with the next daily run."}</div>`, "ai");
+  }
+  h += panel("Suggestions from the measurements", "Your icon and screenshots measured against every tracked rival (brightness, color, detail, orientation, count)",
+    c.tips.length ? `<ol class="list">${c.tips.map(t => `<li>${esc(t)}</li>`).join("")}</ol>` : '<div class="empty">Nothing stands out: your creatives are in line with the rivals.</div>');
+  h += `<section class="panel"><h3>Icons side by side</h3><div class="hint">As people see them in search results. Brightness / saturation 0-100; detail = how busy the icon is.</div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px">` +
+    [me, ...rivals].filter(Boolean).map(a => { const m = a.icon_m || {}; return `<div style="text-align:center;padding:10px;border-radius:14px;${a.me ? "background:#eef4fd;border:1px solid #cfe0f7" : "border:1px solid var(--line)"}">
+      ${a.icon ? `<img src="${esc(a.icon.replace(/\/[^/]+$/, "/256x256bb.jpg"))}" loading="lazy" alt="" style="width:96px;height:96px;border-radius:22px;box-shadow:0 2px 8px #0002">` : ""}
+      <div style="font-weight:700;font-size:13px;margin-top:8px">${esc(a.me ? "You · " + a.name : a.name)}</div>
+      <div style="font-size:12px;color:var(--muted);margin:4px 0">bright ${m.brightness ?? "–"} · sat ${m.saturation ?? "–"} · detail ${m.busy ?? "–"}</div><div>${sw(m.colors)}</div></div>`; }).join("") + `</div></section>`;
+  const strip = a => `<div style="margin:14px 0 6px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap"><b>${esc(a.me ? "You · " + a.name : a.name)}</b><span class="hint" style="margin:0">${a.shots.length} iPhone screenshots · ${a.landscape == null ? "" : a.landscape ? "landscape" : "portrait"} · ${a.ipad} iPad${a.shots_m && a.shots_m[0] ? " · first: bright " + a.shots_m[0].brightness + ", detail " + a.shots_m[0].busy : ""}</span></div>
+    <div style="display:flex;gap:8px;overflow-x:auto;padding-bottom:6px">${a.shots.map(u => `<img src="${esc(u)}" loading="lazy" alt="" style="height:${a.landscape ? 150 : 260}px;border-radius:10px;border:1px solid var(--line);flex:none">`).join("") || '<span class="na">none</span>'}</div>`;
+  h += `<section class="panel"><h3>Screenshots side by side</h3><div class="hint">The first ones are what people see in search results. Scroll sideways for the rest.</div>${[me, ...rivals].filter(Boolean).map(strip).join("")}</section>`;
+  v.innerHTML = h;
+};
+
+VIEWS.downloads = v => {
+  const d = D();
+  if (!d.sales) {
+    v.innerHTML = panel("Downloads", "", `<p>Real downloads, re-downloads and in-app purchases come from App Store Connect. Add these four secrets to the bot repo (Settings → Secrets and variables → Actions) and this page fills in on the next run:</p>
+      <ol class="list"><li><code>ASC_KEY_ID</code> and <code>ASC_ISSUER_ID</code>: App Store Connect → Users and Access → Integrations (Admin, Finance or Sales role)</li><li><code>ASC_PRIVATE_KEY</code>: the full text of the <code>.p8</code> key file</li><li><code>ASC_VENDOR_NUMBER</code>: Payments and Financial Reports, top left</li></ol>`);
+    return;
+  }
+  // downloads have their own dates (App Store Connect history goes back before rank tracking started)
+  let from = "0000";
+  if (S.range !== "all") { const c = new Date(d.day + "T00:00:00Z"); c.setUTCDate(c.getUTCDate() - (+S.range - 1)); from = c.toISOString().slice(0, 10); }
+  const rows = d.sales.days.filter(x => x[0] >= from);
+  const sum = j => rows.reduce((s, x) => s + x[j], 0);
+  let h = `<div class="kpis"><div class="kpi"><div class="l">Downloads</div><div class="v">${sum(1)}</div><div class="n">${rows.length} reported days</div></div>
+    <div class="kpi"><div class="l">Per day</div><div class="v">${rows.length ? (sum(1) / rows.length).toFixed(1) : 0}</div><div class="n">average</div></div>
+    <div class="kpi"><div class="l">Re-downloads</div><div class="v">${sum(2)}</div><div class="n"></div></div>
+    <div class="kpi"><div class="l">In-app purchases</div><div class="v">${sum(3)}</div><div class="n">${Object.entries(d.sales.proceeds).map(([c, p]) => p.toFixed(2) + " " + c).join(" · ")}</div></div></div>`;
+  h += panel("Downloads per day", "App Store Connect publishes a day's numbers the next day", `<div class="chart" id="dlChart"></div>`);
+  h += panel("Top countries", "New downloads, whole saved history", `<div id="ctBars"></div>`);
+  v.innerHTML = h;
+  draw($("#dlChart"), () => vbar($("#dlChart"), rows.map(x => [x[0], x[1]])));
+  hbar($("#ctBars"), d.sales.countries.slice(0, 12).map(([c, n], i) => ({label: c, value: n, hl: i === 0})));
+};
+
+/* ---------------- free tips + AI on demand ----------------
+   Tips: plain rules over the saved data, recomputed for the selected range (no AI, no cost).
+   AI: "Generate" starts the bot's workflow (report=ai) through the GitHub API with a token kept only in
+   this browser; the bot asks Claude with its own key and republishes this page, which then reloads. */
+const GH_KEY = "aso-gh-token";
+const AI_SECTIONS = {overview: "summary", keywords: "keywords", competitors: "competitors", storefronts: "storefronts",
+  opportunities: "listing", analytics: "analytics", ingame: "ingame", market: "market", creatives: "creatives", reviews: "reviews"};
+const AI_LABEL = {summary: "AI summary of everything", keywords: "keywords", competitors: "competitors", storefronts: "storefronts",
+  listing: "store listing", analytics: "App Store analytics", ingame: "in-game behaviour", market: "market trends",
+  creatives: "icon & screenshots", reviews: "rivals' reviews"};
+const NO_RANGE = new Set(["creatives"]);
+const rangeDays = () => S.range === "all" ? 180 : +S.range;
+function rangeDates(n = rangeDays()) {
+  const end = new Date(D().day + "T00:00:00Z"), iso = d => d.toISOString().slice(0, 10), shift = k => { const x = new Date(end); x.setUTCDate(x.getUTCDate() - k); return iso(x); };
+  return {from: shift(n - 1), to: D().day, pfrom: shift(2 * n - 1), pto: shift(n)};
+}
+const pctChg = (a, b) => b ? Math.round(100 * (a - b) / b) : null;
+const chg = (a, b, unit = "") => { const p = pctChg(a, b); return p == null ? "" : ` (${p >= 0 ? "+" : ""}${p}% vs the ${rangeDays()} days before${unit})`; };
+const sumBy = (rows, f) => rows.reduce((s, x) => s + (f(x) || 0), 0);
+
+function tipsFor(sec) {
+  const d = D(), m = me(), idx = rangeIdx(), last = idx[idx.length - 1], first = idx[0], R = rangeDates(), T = [];
+  if (!m || last == null) return T;
+  const kwMoves = () => d.keywords.map(k => ({k, now: rk(m.id, k, last), then: rk(m.id, k, first)}));
+  if (sec === "summary" || sec === "keywords") {
+    const mv = kwMoves(), up = mv.filter(x => x.now && x.then && x.then - x.now >= 3).sort((a, b) => (b.then - b.now) - (a.then - a.now));
+    const down = mv.filter(x => x.now && x.then && x.now - x.then >= 3).sort((a, b) => (b.now - b.then) - (a.now - a.then));
+    const inn = mv.filter(x => x.now && !x.then), out = mv.filter(x => !x.now && x.then);
+    const v0 = vis(m.id, first), v1 = vis(m.id, last);
+    if (idx.length > 1) T.push(`Visibility ${v1.toFixed(1)}/100 in ${C()}, ${v1 >= v0 ? "up" : "down"} ${Math.abs(v1 - v0).toFixed(1)} over this range.`);
+    if (up.length) T.push(`Climbing: ${up.slice(0, 3).map(x => `<b>${esc(x.k)}</b> #${x.then}→#${x.now}`).join(", ")}. Keep these words in your title/subtitle.`);
+    if (down.length) T.push(`Falling: ${down.slice(0, 3).map(x => `<b>${esc(x.k)}</b> #${x.then}→#${x.now}`).join(", ")}. Check whether a rival just targeted them.`);
+    if (inn.length) T.push(`New in the top 200: ${inn.slice(0, 4).map(x => `<b>${esc(x.k)}</b> #${x.now}`).join(", ")}.`);
+    if (out.length) T.push(`Dropped out of the top 200: ${out.slice(0, 4).map(x => esc(x.k)).join(", ")}.`);
+    const unr = mv.filter(x => !x.now).length;
+    if (sec === "keywords" && unr > d.keywords.length / 2) T.push(`${unr} of ${d.keywords.length} tracked keywords are not in the top 200: swap the weakest for autocomplete ideas with less competition.`);
+    if (sec === "keywords" && d.new_hints.length) T.push(`New autocomplete terms today: ${d.new_hints.slice(0, 5).map(esc).join(", ")}.`);
+  }
+  if (sec === "summary" || sec === "competitors") {
+    const riv = d.apps.filter(a => !a.me).map(a => ({a, dv: vis(a.id, last) - vis(a.id, first), g: (a.ratings || 0) - (ratingsAt(a, d.days[first]) ?? a.ratings ?? 0)}));
+    const vUp = riv.filter(x => x.dv > 1).sort((p, q) => q.dv - p.dv)[0], gUp = riv.filter(x => x.g > 0).sort((p, q) => q.g - p.g)[0];
+    if (vUp) T.push(`<b>${esc(vUp.a.name)}</b> gained the most visibility (+${vUp.dv.toFixed(1)}) in this range.`);
+    if (gUp) T.push(`<b>${esc(gUp.a.name)}</b> gained ${gUp.g.toLocaleString()} ratings, the strongest download signal among rivals.`);
+    const ev = d.timeline.filter(e => !appById(e.app)?.me && e.day >= R.from);
+    if (ev.length && sec === "competitors") { const by = {}; ev.forEach(e => by[e.app] = (by[e.app] || 0) + 1); const top = Object.entries(by).sort((a, b) => b[1] - a[1])[0];
+      T.push(`${ev.length} rival listing change(s) in this range, most by <b>${esc(appById(top[0])?.name || "")}</b>: see Changes for what they edited.`); }
+  }
+  if (sec === "storefronts" || sec === "summary") {
+    const st = d.countries.map(c => ({c, n: ranked(m.id, last, c), v: vis(m.id, last, c)})).sort((a, b) => b.v - a.v);
+    if (sec === "storefronts" && st.length) {
+      T.push(`Strongest store: <b>${st[0].c.toUpperCase()}</b> (visibility ${st[0].v.toFixed(1)}, ${st[0].n} keywords ranked).`);
+      const zero = st.filter(x => !x.n).map(x => x.c.toUpperCase());
+      if (zero.length) T.push(`Not ranked for any tracked keyword in ${zero.join(", ")}: a localized listing there is a cheap test.`);
+    }
+  }
+  if (sec === "listing") {
+    const a = d.app, tl = (a.title || "").length, sl = (a.subtitle || "").length;
+    T.push(`Title uses ${tl}/30 characters${tl < 26 ? ` — ${30 - tl} free for a ranking keyword` : ""}; subtitle ${sl}/30${sl < 26 ? ` — ${30 - sl} free` : ""}.`);
+    const words = ((a.title || "") + " " + (a.subtitle || "")).toLowerCase();
+    const miss = d.gaps.filter(([w]) => !words.includes(w.toLowerCase())).slice(0, 5);
+    if (miss.length) T.push(`Words rivals use and you don't: ${miss.map(([w, n]) => `<b>${esc(w)}</b> (${n})`).join(", ")}.`);
+    const gapKw = d.keywords.filter(k => !rk(m.id, k, last) && d.apps.some(x => !x.me && rk(x.id, k, last))).slice(0, 4);
+    if (gapKw.length) T.push(`Rivals rank for ${gapKw.map(esc).join(", ")} and you don't: candidates for the keyword field.`);
+  }
+  const an = d.analytics;
+  if ((sec === "analytics" || sec === "summary" || sec === "listing") && an && an.status === "ok") {
+    const inR = x => x.day >= R.from && x.day <= R.to, inP = x => x.day >= R.pfrom && x.day <= R.pto;
+    const cur = an.series.filter(inR), prv = an.series.filter(inP);
+    const conv = rows => { const imp = sumBy(rows, x => x.impressions_unique || x.impressions); return imp ? 100 * sumBy(rows, x => (x.first_downloads || 0) + (x.redownloads || 0)) / imp : null; };
+    const c1 = conv(cur), c0 = conv(prv), i1 = sumBy(cur, x => x.impressions), i0 = sumBy(prv, x => x.impressions);
+    if (c1 != null) T.push(`Conversion ${c1.toFixed(1)}%${c0 != null ? ` (was ${c0.toFixed(1)}%)` : ""}${c0 != null && c1 < c0 - 2 ? ": fewer viewers install, so check screenshots and the first lines of the description." : "."}`);
+    if (i1) T.push(`${Math.round(i1).toLocaleString()} impressions${chg(i1, i0)}.`);
+    if (sec === "analytics") {
+      const src = (an.sources.impressions || [])[0]; if (src) T.push(`Most impressions come from <b>${esc(src[0])}</b>${/search/i.test(src[0]) ? ": keywords drive discovery, so rank work pays off." : "."}`);
+      const del = sumBy(cur, x => x.deletions), ins = sumBy(cur, x => x.installs); if (ins) T.push(`${Math.round(del)} deletions for ${Math.round(ins)} installs (${Math.round(100 * del / ins)}%).`);
+    }
+  }
+  const g = d.ingame;
+  if ((sec === "ingame" || sec === "summary") && g && g.status === "ok") {
+    const inR = x => x.day >= R.from && x.day <= R.to, inP = x => x.day >= R.pfrom && x.day <= R.pto;
+    const cur = g.series.filter(inR), prv = g.series.filter(inP), ev = (rows, k) => sumBy(rows, x => (x.events || {})[k]);
+    if (cur.length) {
+      const a1 = sumBy(cur, x => x.active) / cur.length, a0 = prv.length ? sumBy(prv, x => x.active) / prv.length : 0;
+      T.push(`${a1.toFixed(1)} players a day, ${Math.round(sumBy(cur, x => x.new))} new${a0 ? chg(a1, a0) : ""}.`);
+      const tb = ev(cur, "tutorial_begin"), tc = ev(cur, "tutorial_complete"), cs = ev(cur, "case_start"), ce = ev(cur, "case_end");
+      if (tb) T.push(`Tutorial finished by ${Math.round(100 * tc / tb)}% of players who started it.`);
+      if (cs) T.push(`${Math.round(100 * ce / cs)}% of started cases are finished${ce / cs < 0.5 ? ": the biggest leak; look at where players quit in a case." : "."}`);
+      const mins = sumBy(cur, x => x.minutes) / Math.max(1, sumBy(cur, x => x.active)); if (sec === "ingame") T.push(`${mins.toFixed(1)} minutes of play per player a day.`);
+    }
+  }
+  const rv = d.reviews;
+  if ((sec === "reviews" || sec === "summary") && rv) {
+    const mine = (rv.mine.reviews || []).filter(r => r.day >= R.from);
+    T.push(mine.length ? `${mine.length} new review(s) of your game in this range, average ${(sumBy(mine, r => r.rating) / mine.length).toFixed(1)}★${mine.some(r => !r.reply) ? "; reply to them in App Store Connect" : ""}.` : "No new written reviews of your game in this range.");
+    if (sec === "reviews") {
+      const c = (rv.complaints || [])[0]; if (c) T.push(`Rivals' most common complaint word: <b>${esc(c[0])}</b> (${c[1]} reviews). If your game avoids it, say so in the listing.`);
+      const worst = (rv.rivals || []).filter(r => r.n >= 20).sort((a, b) => b.neg_pct - a.neg_pct)[0]; if (worst) T.push(`<b>${esc(worst.name)}</b> has the most 1-2★ reviews (${worst.neg_pct}%): its players are the easiest to win over.`);
+    }
+  }
+  if (sec === "market" && d.market) {
+    const mc = d.market[S.country] || d.market.us || Object.values(d.market)[0];
+    if (mc) {
+      const items = mc.charts.free || [], gen = {}; items.forEach(x => gen[x.genre] = (gen[x.genre] || 0) + 1);
+      const top = Object.entries(gen).sort((a, b) => b[1] - a[1]).slice(0, 3);
+      if (top.length) T.push(`Top free games are mostly ${top.map(([k, n]) => `${esc(k)} (${n})`).join(", ")}.`);
+      const fresh = items.filter(x => x.age != null && x.age <= 30); if (fresh.length) T.push(`${fresh.length} game(s) released in the last 30 days made the top free 100: new games can break in.`);
+      const climb = items.filter(x => typeof x.move === "number" && x.move >= 10).length; if (climb) T.push(`${climb} game(s) climbed 10+ places since the last check.`);
+    }
+  }
+  if (sec === "summary" && d.sales) {
+    const dl = rows => sumBy(rows, x => x[1]), cur = d.sales.days.filter(x => x[0] >= R.from), prv = d.sales.days.filter(x => x[0] >= R.pfrom && x[0] <= R.pto);
+    T.push(`${dl(cur)} downloads in this range${chg(dl(cur), dl(prv))}.`);
+  }
+  return T;
+}
+
+/* ---------- AI notes ---------- */
+function noteFor(sec) { const n = D().ai_notes || {}; return n[`${sec}:${NO_RANGE.has(sec) ? Object.keys(n).filter(k => k.startsWith(sec + ":")).map(k => +k.split(":")[1])[0] ?? rangeDays() : rangeDays()}`]; }
+function otherRanges(sec) { return Object.keys(D().ai_notes || {}).filter(k => k.startsWith(sec + ":")).map(k => +k.split(":")[1]).filter(n => n !== rangeDays()); }
+const IMP = {high: "#1baf7a", medium: "#eda100", low: "#9a9ca8"}, STAT = {good: "#1baf7a", watch: "#eda100", bad: "#e34948"};
+const pillC = (t, c) => `<span class="tag" style="background:${c}1a;color:${c};border-color:${c}55">${esc(t)}</span>`;
+function actionsHtml(xs) {
+  return (xs || []).map((a, i) => `<div style="padding:9px 0;border-bottom:1px solid var(--line)"><b>${i + 1}. ${esc(a.do || a)}</b> ${a.impact ? pillC(a.impact + " impact", IMP[a.impact] || OTHER) : ""} ${a.effort ? pillC("effort " + a.effort, "#2a78d6") : ""}${a.section ? " " + pillC(AI_LABEL[a.section] || a.section, OTHER) : ""}${a.why ? `<div class="hint" style="margin:3px 0 0">${esc(a.why)}</div>` : ""}</div>`).join("");
+}
+function metaHtml(r) {
+  const meta = [["title", "Title"], ["subtitle", "Subtitle"], ["keywords", "Keyword field"]].filter(([k]) => r[k]);
+  return meta.length ? `<div class="code" style="margin-top:10px"><b>Proposed metadata</b><br>${meta.map(([k, l]) => `${l} (${r[k].length}): <code>${esc(r[k])}</code>`).join("<br>")}${r.metadata_why ? `<div class="hint" style="margin:6px 0 0">${esc(r.metadata_why)}</div>` : ""}</div>` : "";
+}
+function noteHtml(sec, n) {
+  const r = n.result || {};
+  if (r.error) return `<div class="hint">The AI run failed: ${esc(r.error)}.</div>`;
+  if (sec === "creatives") return `<p>${esc(r.vs_rivals || "")}</p>` + actionsHtml((r.top_changes || []).map(x => ({do: x}))) + `<div class="hint" style="margin-top:6px">Full review below.</div>`;
+  if (sec === "reviews") return `<p>${esc(r.summary || "")}</p>` + actionsHtml((r.gaps || []).map(x => ({do: x.idea, why: x.gap + (x.already_covered ? " (already in the game)" : ""), impact: x.impact, effort: x.effort}))) + `<div class="hint" style="margin-top:6px">Pains, quotes and store angles below.</div>`;
+  if (sec === "summary") {
+    let h = `<p style="font-size:16px;font-weight:600;margin:4px 0">${esc(r.headline || "")}</p><p>${esc(r.summary || "")}</p>`;
+    if ((r.sections || []).length) h += `<div class="g3" style="margin:10px 0">${r.sections.map(s => `<div style="border:1px solid var(--line);border-radius:12px;padding:10px 12px"><div style="display:flex;justify-content:space-between;gap:6px"><b>${esc(AI_LABEL[s.section] || s.section)}</b>${pillC(s.status || "", STAT[s.status] || OTHER)}</div><div style="margin:4px 0">${esc(s.headline || "")}</div><div class="hint" style="margin:0">→ ${esc(s.action || "")}</div></div>`).join("")}</div>`;
+    h += `<h4 style="margin:12px 0 4px">Top actions</h4>` + actionsHtml(r.top_actions) + metaHtml(r);
+    if ((r.update_ideas || []).length) h += `<h4 style="margin:12px 0 4px">Game update ideas</h4><ul class="list" style="padding-left:18px">${r.update_ideas.map(x => `<li>${esc(x)}</li>`).join("")}</ul>`;
+    return h;
+  }
+  return `<p style="font-weight:600;margin:4px 0">${esc(r.headline || "")}</p>` + ((r.insights || []).length ? `<ul class="list" style="padding-left:18px">${r.insights.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : "") + actionsHtml(r.actions) + metaHtml(r);
+}
+function aiBox(view) {
+  const sec = AI_SECTIONS[view]; if (!sec) return "";
+  const tips = tipsFor(sec), n = noteFor(sec), busy = (S.aiBusy || {})[sec + ":" + rangeDays()];
+  const rl = NO_RANGE.has(sec) ? "" : (S.range === "all" ? " (last 180 days)" : ` (last ${S.range} days)`);
+  let h = tips.length ? `<div style="margin-bottom:10px"><div class="hint" style="margin:0 0 4px">Quick tips · free, from the numbers for the selected range</div><ul class="list" style="padding-left:18px;margin:0">${tips.map(t => `<li>${t}</li>`).join("")}</ul></div>` : "";
+  if (!D().ai_on) return h ? panel("Tips", "", h, "ai") : "";
+  h += `<div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;border-top:1px solid var(--line);padding-top:10px">
+    <button class="btn" style="width:auto;padding:9px 14px" data-ai-gen="${sec}" ${busy ? "disabled" : ""}>${busy ? "Generating…" : (n ? "Regenerate" : "Generate") + " AI " + (sec === "summary" ? "summary" : "suggestions") + rl}</button>
+    <span class="hint" style="margin:0" id="aiStatus_${sec}">${busy ? esc(busy) : (n ? `AI ${esc(n.day)}${NO_RANGE.has(sec) ? "" : ` · last ${n.days} days`}` : "Uses Claude (one call, a few cents). Takes 2-4 minutes.")}</span>
+    ${otherRanges(sec).length && !NO_RANGE.has(sec) ? `<span class="hint" style="margin:0">Saved for: ${otherRanges(sec).map(r => `<a href="#" data-ai-range="${r}">${r === 180 ? "All" : r + "D"}</a>`).join(" · ")}</span>` : ""}</div>`;
+  if (n) h += `<div style="margin-top:10px">${noteHtml(sec, n)}</div>`;
+  h += `<div id="aiToken_${sec}"></div>`;
+  return panel(sec === "summary" ? "AI summary" : "Tips & AI suggestions", "", h, "ai");
+}
+function tokenForm(sec) {
+  const el = $("#aiToken_" + sec); if (!el) return;
+  const repo = D().bot.repo;
+  el.innerHTML = `<div class="code" style="margin-top:10px"><b>One-time setup: let this page start the bot</b><br>
+    1. On GitHub (account <b>${esc(repo.split("/")[0])}</b>): Settings → Developer settings → Personal access tokens → <b>Fine-grained tokens</b> → Generate new token.<br>
+    2. Repository access: <b>Only select repositories</b> → <code>${esc(repo)}</code>. Permissions → Repository → <b>Actions: Read and write</b> (nothing else). Pick an expiry.<br>
+    3. Generate, copy the token and paste it here. It is kept only in this browser.<br>
+    <div style="display:flex;gap:8px;margin-top:8px"><input id="ghTok" type="password" placeholder="github_pat_…" style="flex:1;padding:8px;border:1px solid var(--line);border-radius:8px">
+    <button class="btn" style="width:auto;padding:8px 14px" id="ghSave">Save and generate</button></div></div>`;
+  $("#ghSave").onclick = () => { const t = $("#ghTok").value.trim(); if (!t) return; localStorage.setItem(GH_KEY, t); el.innerHTML = ""; generate(sec); };
+}
+async function gh(path, opts = {}) {
+  const r = await fetch("https://api.github.com" + path, {...opts, headers: {"Accept": "application/vnd.github+json", "Authorization": "Bearer " + localStorage.getItem(GH_KEY), "X-GitHub-Api-Version": "2022-11-28", ...(opts.body ? {"Content-Type": "application/json"} : {})}});
+  if (r.status === 401 || r.status === 403 || r.status === 404) { localStorage.removeItem(GH_KEY); throw new Error("GitHub refused the token (" + r.status + "); set it up again"); }
+  if (!r.ok) throw new Error("GitHub error " + r.status);
+  return r.status === 204 ? null : r.json();
+}
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+function setBusy(key, text) { S.aiBusy = S.aiBusy || {}; if (text) S.aiBusy[key] = text; else delete S.aiBusy[key]; const sec = key.split(":")[0], el = $("#aiStatus_" + sec); if (el && text) el.textContent = text; }
+async function generate(sec) {
+  if (!localStorage.getItem(GH_KEY)) return tokenForm(sec);
+  const days = NO_RANGE.has(sec) ? 7 : rangeDays(), key = sec + ":" + days, rid = Math.random().toString(36).slice(2, 10), bot = D().bot, slug = S.slug;
+  setBusy(key, "Starting…"); render();
+  try {
+    await gh(`/repos/${bot.repo}/actions/workflows/${bot.workflow}/dispatches`, {method: "POST", body: JSON.stringify({ref: "main", inputs: {report: "ai", app: bot.slug, section: sec, range: String(days), rid}})});
+    let run = null;
+    for (let i = 0; i < 90 && (!run || run.status !== "completed"); i++) {
+      await sleep(i < 3 ? 4000 : 8000);
+      const list = await gh(`/repos/${bot.repo}/actions/workflows/${bot.workflow}/runs?event=workflow_dispatch&per_page=10`);
+      run = (list.workflow_runs || []).find(x => (x.display_title || x.name || "").includes(rid)) || run;
+      setBusy(key, run ? (run.status === "queued" ? "Queued on GitHub…" : run.status === "in_progress" ? "Claude is working…" : "Finishing…") : "Waiting for GitHub…");
+    }
+    if (!run || run.conclusion !== "success") throw new Error(run ? "the run ended with " + run.conclusion : "the run did not start");
+    for (let i = 0; i < 40; i++) {   // GitHub Pages needs a minute to publish the new data
+      setBusy(key, "Publishing to the dashboard…");
+      await sleep(i ? 15000 : 5000);
+      const sealed = await fetchSealed(); if (!S.key) break;
+      const raw = await openWithKey(sealed, S.key), bundle = raw.v === 2 ? raw : null;
+      const nd = bundle && bundle.data[slug], note = nd && (nd.ai_notes || {})[key];
+      if (note && note.rid === rid) { S.bundle = bundle; if (S.slug === slug) S.data = nd; setBusy(key, null); render(); return; }
+    }
+    throw new Error("the page did not update in time; reload it in a minute");
+  } catch (e) { setBusy(key, null); render(); const el = $("#aiStatus_" + sec); if (el) el.textContent = "Not generated: " + e.message; }
+}
+document.addEventListener("click", e => {
+  const g = e.target.closest("[data-ai-gen]"); if (g) { e.preventDefault(); generate(g.dataset.aiGen); return; }
+  const r = e.target.closest("[data-ai-range]"); if (r) { e.preventDefault(); S.range = r.dataset.aiRange === "180" ? "all" : r.dataset.aiRange; render(); }
+});
+for (const [view] of Object.entries(AI_SECTIONS)) {
+  const orig = VIEWS[view]; if (!orig) continue;
+  VIEWS[view] = v => { orig(v); v.insertAdjacentHTML("afterbegin", aiBox(view)); };
+}
+
+/* ---------------- Recommendations: store funnel + monetization + engagement + seasonal ---------------- */
+AI_SECTIONS.recommendations = "recommendations";
+AI_LABEL.recommendations = "recommendations";
+function monetTips(R) {
+  const g = D().ingame, T = []; if (!g || g.status !== "ok") return T;
+  const rows = g.series.filter(x => x.day >= R.from && x.day <= R.to), ev = k => sumBy(rows, x => (x.events || {})[k]);
+  const ps = ev("purchase_start"), buy = ev("iap_purchase") || ev("in_app_purchase"), fail = ev("purchase_fail"), rev = sumBy(rows, x => x.revenue);
+  const players = sumBy(rows, x => x.active), rw = ev("ad_reward"), rws = ev("ad_rewarded_start"), inter = ev("ad_interstitial");
+  T.push(ps ? `${Math.round(ps)} purchase start(s), ${Math.round(buy)} completed, ${Math.round(fail)} failed${ps ? ` (${Math.round(100 * buy / ps)}% complete)` : ""}${rev ? `; revenue ${rev.toFixed(2)} ${esc(g.currency)}` : ""}.` : "No purchase was started in this range: test whether players see the shop and offers at all.");
+  if (rws) T.push(`${Math.round(rws)} rewarded ad(s) started, ${Math.round(rw)} rewarded (${Math.round(100 * rw / rws)}% watched to the end).`);
+  if (players) T.push(`${(inter / Math.max(1, players)).toFixed(2)} interstitials per player-day, ${(rw / Math.max(1, players)).toFixed(2)} rewarded ads per player-day.`);
+  return T;
+}
+function seasonTips() {
+  return (D().seasons || []).slice(0, 4).map(e => `<b>${esc(e.name)}</b> in ${e.days_left} days (${fmtDay(e.date)}${e.approx ? ", date approx" : ""}) · ${e.late ? "too close for a reviewed In-App Event; a quick store-art or in-game tweak still works" : "submit an In-App Event by " + fmtDay(e.submit_event_by)} · idea: ${esc(e.idea)}.`);
+}
+const VERD = {good: "#1baf7a", watch: "#eda100", bad: "#e34948", "no data": "#9a9ca8"};
+function recoCsv(r) {
+  const cols = ["id", "priority", "area", "title", "why", "metric", "target", "effort", "when"];
+  const q = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
+  return [cols.join(","), ...(r.recommendations || []).map(x => cols.map(c => q(x[c])).join(","))].join("\n");
+}
+function download(name, text, type) { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], {type})); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); }
+const _noteHtml = noteHtml;
+noteHtml = function (sec, n) {
+  const r = n.result || {};
+  if (sec !== "recommendations" || r.error) return _noteHtml(sec, n);
+  const card = (t, o) => o ? `<div style="border:1px solid var(--line);border-radius:12px;padding:10px 12px"><div style="display:flex;justify-content:space-between"><b>${t}</b>${pillC(o.verdict || "", VERD[o.verdict] || OTHER)}</div><div style="margin:4px 0">${esc(o.finding || "")}</div><div class="hint" style="margin:0">→ ${esc(o.fix || "")}</div></div>` : "";
+  let h = `<p style="font-size:16px;font-weight:600;margin:4px 0">${esc(r.headline || "")}</p><p>${esc(r.summary || "")}</p>`;
+  h += `<div class="g3" style="margin:10px 0">${card("Store funnel", r.store_funnel)}${card("Monetization", r.monetization)}${card("Engagement", r.engagement)}</div>`;
+  const recs = r.recommendations || [];
+  if (recs.length) h += `<h4 style="margin:12px 0 4px">Decision list</h4><div style="overflow-x:auto"><table><tr><th>#</th><th>Priority</th><th>Area</th><th>Do</th><th>Why</th><th>Watch</th><th>Target</th><th>Effort</th><th>When</th></tr>${recs.map(x => `<tr><td>${esc(x.id || "")}</td><td>${pillC(x.priority || "", x.priority === "P1" ? "#e34948" : x.priority === "P2" ? "#eda100" : "#9a9ca8")}</td><td>${esc(x.area || "")}</td><td><b>${esc(x.title || "")}</b></td><td class="hint" style="margin:0">${esc(x.why || "")}</td><td>${esc(x.metric || "")}</td><td>${esc(x.target || "")}</td><td>${esc(x.effort || "")}</td><td>${esc(x.when || "")}</td></tr>`).join("")}</table></div>`;
+  const ss = r.seasonal || [];
+  if (ss.length) h += `<h4 style="margin:12px 0 4px">Seasonal plan</h4><div class="g2">${ss.map(x => `<div style="border:1px solid var(--line);border-radius:12px;padding:10px 12px"><div style="display:flex;justify-content:space-between;gap:6px"><b>${esc(x.event)} · ${x.date ? fmtDay(x.date) : ""}</b>${x.in_app_event ? pillC("In-App Event", "#2a78d6") : ""}</div>
+    <div style="margin:4px 0"><b>Game:</b> ${esc(x.game_idea || "")}</div><div><b>Store:</b> ${esc(x.store_idea || "")}</div>${x.start_work_by ? `<div class="hint" style="margin:4px 0 0">Start work by ${fmtDay(x.start_work_by)}</div>` : ""}</div>`).join("")}</div>`;
+  h += `<div style="margin-top:10px;display:flex;gap:8px"><button class="btn" style="width:auto;padding:7px 12px;background:#52514e" data-reco-dl="json">Download JSON</button><button class="btn" style="width:auto;padding:7px 12px;background:#52514e" data-reco-dl="csv">Download CSV</button></div>`;
+  return h;
+};
+const _tipsFor = tipsFor;
+tipsFor = function (sec) {
+  if (sec !== "recommendations") return _tipsFor(sec);
+  const R = rangeDates();
+  return [..._tipsFor("analytics").slice(0, 3), ...monetTips(R), ..._tipsFor("ingame").slice(0, 3), ..._tipsFor("reviews").slice(0, 1), ...seasonTips().slice(0, 2)];
+};
+VIEWS.recommendations = v => {
+  const an = D().analytics, R = rangeDates();
+  const group = (t, xs, empty) => panel(t, "Free · from the numbers for the selected range", xs.length ? `<ul class="list" style="padding-left:18px;margin:0">${xs.map(x => `<li>${x}</li>`).join("")}</ul>` : `<div class="empty">${empty}</div>`);
+  let h = `<div class="g2">` + group("Store funnel (App Store analytics)", an && an.status === "ok" ? _tipsFor("analytics") : [],
+      an && an.status === "waiting" ? "App Store analytics are switched on; Apple prepares the first reports within 1-2 days." : "App Store analytics aren't connected for this game yet.")
+    + group("Monetization (Firebase: IAP + ads)", monetTips(R), "No Firebase data for this game.") + `</div><div class="gap"></div>`;
+  h += `<div class="g2">` + group("Engagement (Firebase)", _tipsFor("ingame"), "No Firebase data for this game.")
+    + group("Ratings & reviews", _tipsFor("reviews"), "No review data yet.") + `</div><div class="gap"></div>`;
+  const ss = D().seasons || [];
+  h += panel("Seasonal calendar", "The next 6 months. Apple In-App Events: submit about 3 weeks ahead so review and the 14-day promotion window fit.",
+    ss.length ? `<table><tr><th>Date</th><th>Moment</th><th>Markets</th><th>In-App Event by</th><th>Idea</th></tr>${ss.map(e => `<tr><td>${fmtDay(e.date)}${e.approx ? " <span class=hint>approx</span>" : ""}<div class="hint" style="margin:0">${e.days_left} days</div></td><td><b>${esc(e.name)}</b></td><td>${esc(e.markets)}</td><td>${e.late ? '<span class="hint">too close</span>' : fmtDay(e.submit_event_by)}</td><td>${esc(e.idea)}</td></tr>`).join("")}</table>` : '<div class="empty">None</div>');
+  v.innerHTML = h;
+};
+function recoCard() {
+  const n = D().ai_notes || {}, keys = Object.keys(n).filter(k => k.startsWith("recommendations:") && !(n[k].result || {}).error);
+  const note = n["recommendations:" + rangeDays()] || (keys.length ? n[keys.sort((a, b) => (n[b].day || "").localeCompare(n[a].day || ""))[0]] : null);
+  const next = (D().seasons || [])[0];
+  let body = "";
+  if (note) { const r = note.result; body += `<p style="margin:4px 0">${esc(r.headline || "")}</p>` + actionsHtml((r.recommendations || []).slice(0, 3).map(x => ({do: x.title, why: x.why, impact: x.priority === "P1" ? "high" : x.priority === "P2" ? "medium" : "low", effort: x.effort}))) + `<div class="hint" style="margin:6px 0 0">AI ${esc(note.day)} · last ${note.days} days</div>`; }
+  else body += `<div class="hint" style="margin:0">No AI recommendations yet: open Recommendations and press Generate.</div>`;
+  if (next) body += `<div style="margin-top:8px">📅 Next: <b>${esc(next.name)}</b> in ${next.days_left} days${next.late ? "" : ` · In-App Event by ${fmtDay(next.submit_event_by)}`}</div>`;
+  return panel(`💡 Recommendations <a href="#recommendations" style="font-size:13px;font-weight:600;margin-left:8px">Open ›</a>`, "", body, "reco");
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-reco-dl]"); if (!b) return; e.preventDefault();
+  const n = D().ai_notes["recommendations:" + rangeDays()] || Object.entries(D().ai_notes).filter(([k]) => k.startsWith("recommendations:")).map(x => x[1])[0];
+  if (!n) return;
+  const base = `${S.slug}-recommendations-${n.days}d-${(n.day || "").slice(0, 10)}`;
+  if (b.dataset.recoDl === "csv") download(base + ".csv", recoCsv(n.result), "text/csv");
+  else download(base + ".json", JSON.stringify({game: D().app.name, generated: n.day, range_days: n.days, ...n.result}, null, 2), "application/json");
+});
+{
+  const orig = VIEWS.recommendations;
+  VIEWS.recommendations = v => { orig(v); v.insertAdjacentHTML("afterbegin", aiBox("recommendations")); };
+  const ov = VIEWS.overview;
+  VIEWS.overview = v => { ov(v); const first = v.querySelector("section.ai"); (first ? first : v.firstChild)?.insertAdjacentHTML(first ? "afterend" : "beforebegin", recoCard()); };
+}
+
+/* ---------------- progress since the last update / selected range + recommendation ticker ---------------- */
+const PROG_KEY = "aso-progress-mode";
+const addDays = (iso, k) => { const x = new Date(iso + "T00:00:00Z"); x.setUTCDate(x.getUTCDate() + k); return x.toISOString().slice(0, 10); };
+const daysBetween = (a, b) => Math.round((new Date(b + "T00:00:00Z") - new Date(a + "T00:00:00Z")) / 864e5);
+function progWindows() {
+  const d = D(), m = me(), mode = localStorage.getItem(PROG_KEY) || "update";
+  if (mode === "update" && m && m.updated && m.updated <= d.day) {
+    const n = Math.max(1, daysBetween(m.updated, d.day) + 1);
+    return {mode, label: `since v${esc(m.version)} went live (${fmtDay(m.updated)}, ${n} day${n > 1 ? "s" : ""}) vs the ${n > 1 ? n + " days" : "day"} before${n < 4 ? " (very early: these numbers swing a lot in the first days)" : ""}`, from: m.updated, to: d.day, pfrom: addDays(m.updated, -n), pto: addDays(m.updated, -1)};
+  }
+  const R = rangeDates();
+  return {mode: "range", label: `last ${rangeDays()} days vs the ${rangeDays()} days before`, ...R};
+}
+function progress() {
+  const d = D(), m = me(), W = progWindows(), out = [];
+  const inW = (day, a, b) => day >= a && day <= b;
+  const avg = xs => xs.length ? xs.reduce((s, x) => s + x, 0) / xs.length : null;
+  const ch = (now, before) => before == null || now == null ? null : before === 0 ? (now === 0 ? 0 : 100) : Math.max(-100, Math.min(100, Math.round(100 * (now - before) / Math.abs(before))));
+  const add = (name, now, before, fmt, hint) => { const p = ch(now, before); if (p != null) out.push({name, p, now: fmt(now), before: fmt(before), hint}); };
+  if (m) {
+    const ix = (a, b) => d.days.map((x, i) => [x, i]).filter(([x]) => inW(x, a, b)).map(([, i]) => i);
+    const cur = ix(W.from, W.to), prv = ix(W.pfrom, W.pto);
+    if (cur.length && prv.length) {
+      add("Keyword visibility", avg(cur.map(i => vis(m.id, i))), avg(prv.map(i => vis(m.id, i))), v => v.toFixed(1), `average visibility (${C()})`);
+      add("Keywords ranked", avg(cur.map(i => ranked(m.id, i))), avg(prv.map(i => ranked(m.id, i))), v => v.toFixed(1), "keywords in the top 200 per day");
+    }
+    const r0 = ratingsAt(m, W.pfrom), r1 = ratingsAt(m, W.from), r2 = ratingsAt(m, W.to);
+    if (r0 != null && r1 != null && r2 != null && (r2 - r1 || r1 - r0)) add("Ratings gained", r2 - r1, r1 - r0, v => String(v), "new App Store ratings");
+  }
+  if (d.sales) { const s = (a, b) => sumBy(d.sales.days.filter(x => inW(x[0], a, b)), x => x[1]); add("Downloads", s(W.from, W.to), s(W.pfrom, W.pto), v => String(v), "first-time downloads (App Store Connect)"); }
+  const an = d.analytics;
+  if (an && an.status === "ok") {
+    const rows = (a, b) => an.series.filter(x => inW(x.day, a, b));
+    const conv = r => { const imp = sumBy(r, x => x.impressions_unique || x.impressions); return imp ? 100 * sumBy(r, x => (x.first_downloads || 0) + (x.redownloads || 0)) / imp : null; };
+    add("Impressions", sumBy(rows(W.from, W.to), x => x.impressions), sumBy(rows(W.pfrom, W.pto), x => x.impressions), v => Math.round(v).toLocaleString(), "times shown in the App Store");
+    add("Store conversion", conv(rows(W.from, W.to)), conv(rows(W.pfrom, W.pto)), v => v == null ? "–" : v.toFixed(1) + "%", "downloads ÷ unique impressions");
+  }
+  const g = d.ingame;
+  if (g && g.status === "ok") {
+    const rows = (a, b) => g.series.filter(x => inW(x.day, a, b)), c = rows(W.from, W.to), p = rows(W.pfrom, W.pto);
+    const ev = (r, k) => sumBy(r, x => (x.events || {})[k]);
+    if (c.length && p.length) {
+      add("Players a day", sumBy(c, x => x.active) / c.length, sumBy(p, x => x.active) / p.length, v => v.toFixed(1), "daily active players (Firebase)");
+      const fin = r => ev(r, "case_start") ? 100 * ev(r, "case_end") / ev(r, "case_start") : null;
+      add("Cases finished", fin(c), fin(p), v => v == null ? "–" : Math.round(v) + "%", "finished ÷ started cases");
+      const tut = r => ev(r, "tutorial_begin") ? 100 * ev(r, "tutorial_complete") / ev(r, "tutorial_begin") : null;
+      add("Tutorial finished", tut(c), tut(p), v => v == null ? "–" : Math.round(v) + "%", "finished ÷ started tutorials");
+      const mon = r => sumBy(r, x => x.revenue) + ev(r, "ad_reward") * 0.01;
+      if (mon(c) || mon(p)) add("Monetization", mon(c), mon(p), v => v.toFixed(2), "revenue + rewarded ads (weighted)");
+    }
+  }
+  const overall = out.length ? Math.round(out.reduce((s, x) => s + x.p, 0) / out.length) : null;
+  return {W, rows: out, overall};
+}
+function divBar(p) {
+  const w = Math.min(50, Math.abs(p) / 2), col = p < 0 ? "#e34948" : "#1baf7a";
+  return `<div style="position:relative;height:14px;background:var(--line);border-radius:7px;overflow:hidden">
+    <div style="position:absolute;top:0;bottom:0;left:50%;width:2px;margin-left:-1px;background:#52514e;opacity:.5"></div>
+    <div class="pbar" style="position:absolute;top:0;bottom:0;${p < 0 ? `right:50%` : `left:50%`};width:0;background:${col};border-radius:${p < 0 ? "7px 0 0 7px" : "0 7px 7px 0"};transition:width .9s ease" data-w="${w}%"></div></div>`;
+}
+function progressPanel() {
+  const P = progress(), mode = P.W.mode;
+  const pct = p => `<b style="color:${p < 0 ? "#e34948" : p > 0 ? "#1baf7a" : "inherit"}">${p > 0 ? "+" : ""}${p}%</b>`;
+  const seg = `<div class="seg" style="display:inline-flex"><button data-prog="update" class="${mode === "update" ? "on" : ""}">Since last update</button><button data-prog="range" class="${mode === "range" ? "on" : ""}">Selected range</button></div>`;
+  let body = `<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><div class="hint" style="margin:0">${P.W.label}. Red = worse, green = better.</div>${seg}</div>`;
+  if (!P.rows.length) body += `<div class="empty" style="margin-top:10px">Not enough history before this window yet.</div>`;
+  else {
+    body += `<div style="margin:12px 0 6px;display:grid;grid-template-columns:170px 1fr 70px;gap:8px;align-items:center"><b>Overall</b>${divBar(P.overall)}<div style="text-align:right">${pct(P.overall)}</div></div>`;
+    body += `<div style="display:grid;grid-template-columns:170px 1fr 70px;gap:7px 8px;align-items:center;font-size:13.5px">` + P.rows.map(r =>
+      `<div title="${esc(r.hint)}">${esc(r.name)}<div class="hint" style="margin:0;font-size:11.5px">${esc(r.before)} → ${esc(r.now)}</div></div>${divBar(r.p)}<div style="text-align:right">${pct(r.p)}</div>`).join("") + `</div>`;
+  }
+  return panel("Progress", "", body);
+}
+function animateBars(root) { requestAnimationFrame(() => root.querySelectorAll(".pbar").forEach(b => b.style.width = b.dataset.w)); }
+
+/* ticker: the latest recommendations, one by one, by section */
+function tickerItems() {
+  const n = D().ai_notes || {}, key = Object.keys(n).filter(k => k.startsWith("recommendations:") && !(n[k].result || {}).error).sort((a, b) => (n[b].day || "").localeCompare(n[a].day || ""))[0];
+  const items = [];
+  if (key) {
+    const r = n[key].result;
+    for (const [t, o] of [["Store funnel", r.store_funnel], ["Monetization", r.monetization], ["Engagement", r.engagement]]) if (o && o.fix) items.push({tag: t, text: o.fix, c: VERD[o.verdict] || OTHER});
+    for (const x of (r.experiments || [])) items.push({tag: x.type || "Experiment", text: x.what, c: "#6250d6"});
+    for (const x of (r.recommendations || []).slice(0, 6)) items.push({tag: (x.area || "").replace(/^\w/, c => c.toUpperCase()), text: x.title, c: x.priority === "P1" ? "#e34948" : x.priority === "P2" ? "#eda100" : "#9a9ca8"});
+    for (const x of (r.seasonal || []).slice(0, 2)) items.push({tag: x.event, text: x.game_idea, c: "#2a78d6"});
+  }
+  if (!items.length) for (const t of tipsFor("recommendations").slice(0, 6)) items.push({tag: "Tip", text: t.replace(/<[^>]+>/g, ""), c: "#9a9ca8"});
+  return items;
+}
+let tickerTimer = null;
+function startTicker() {
+  clearInterval(tickerTimer);
+  const el = $("#recoTicker"); if (!el) return;
+  const items = tickerItems(); if (!items.length) { el.parentElement.style.display = "none"; return; }
+  let i = 0;
+  const show = () => {
+    const it = items[i % items.length]; i++;
+    el.classList.remove("tick-in"); void el.offsetWidth;
+    el.innerHTML = `<span class="tag" style="background:${it.c}1a;color:${it.c};border-color:${it.c}55;margin-right:8px">${esc(it.tag)}</span>${esc(it.text)}`;
+    el.classList.add("tick-in");
+  };
+  show();
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) tickerTimer = setInterval(show, 4500);
+}
+{
+  const st = document.createElement("style");
+  st.textContent = `@keyframes tickIn{0%{opacity:0;transform:translateY(14px)}12%{opacity:1;transform:none}88%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-14px)}}
+    .tick-in{animation:tickIn 4.5s ease both}#recoTicker{min-height:24px;font-size:14.5px;line-height:1.5}`;
+  document.head.appendChild(st);
+}
+/* experiments in the decision list */
+const _noteHtml2 = noteHtml;
+noteHtml = function (sec, n) {
+  let h = _noteHtml2(sec, n);
+  const ex = (n.result || {}).experiments;
+  if (sec === "recommendations" && ex && ex.length) {
+    const block = `<h4 style="margin:12px 0 4px">Store experiments (A/B tests &amp; custom product pages)</h4><div class="g3">${ex.map(x => `<div style="border:1px solid var(--line);border-radius:12px;padding:10px 12px"><div style="display:flex;justify-content:space-between;gap:6px"><b>${esc(x.what || "")}</b>${pillC(x.type || "", "#6250d6")}</div>
+      ${(x.variants || []).length ? `<ul class="list" style="padding-left:18px;margin:6px 0">${x.variants.map(v => `<li>${esc(v)}</li>`).join("")}</ul>` : ""}<div class="hint" style="margin:0">Watch ${esc(x.metric || "conversion")} · ${esc(x.run_for || "")} · ${esc(x.priority || "")}</div><div style="margin-top:4px">${esc(x.why || "")}</div></div>`).join("")}</div>`;
+    h = h.replace('<h4 style="margin:12px 0 4px">Seasonal plan</h4>', block + '<h4 style="margin:12px 0 4px">Seasonal plan</h4>');
+    if (!h.includes("Store experiments")) h = h.replace('<div style="margin-top:10px;display:flex;gap:8px">', block + '<div style="margin-top:10px;display:flex;gap:8px">');
+  }
+  return h;
+};
+const _tipsFor2 = tipsFor;
+tipsFor = function (sec) {
+  const T = _tipsFor2(sec);
+  if (sec === "recommendations" || sec === "listing") {
+    const an = D().analytics, R = rangeDates();
+    if (an && an.status === "ok") {
+      const rows = an.series.filter(x => x.day >= R.from && x.day <= R.to), imp = sumBy(rows, x => x.impressions_unique || x.impressions);
+      const c = imp ? 100 * sumBy(rows, x => (x.first_downloads || 0) + (x.redownloads || 0)) / imp : null;
+      if (imp > 0 && imp < 3000) T.push(`A/B test tip: with ${Math.round(imp).toLocaleString()} unique impressions in this range, a Product Page Optimization test needs weeks to reach confidence; test one big change (first screenshot or icon), not small tweaks.`);
+      else if (c != null && c < 30) T.push(`Conversion is ${c.toFixed(1)}%: an A/B test of the first screenshot (gameplay vs story/case) is the cheapest way to lift it.`);
+    } else if (sec === "recommendations") T.push("Custom product pages: one per theme (detective cases, brain training, seasonal) lets each search ad or link land on matching screenshots.");
+  }
+  return T;
+};
+{
+  const ov = VIEWS.overview;
+  VIEWS.overview = v => {
+    ov(v);
+    const card = v.querySelector("section.reco");
+    if (card) card.querySelector("h3").insertAdjacentHTML("afterend", `<div style="margin:8px 0 6px;overflow:hidden"><div id="recoTicker"></div></div>`);
+    (card || v.querySelector("section.ai") || v.firstElementChild).insertAdjacentHTML("afterend", progressPanel());
+    animateBars(v); startTicker();
+  };
+  const rec = VIEWS.recommendations;
+  VIEWS.recommendations = v => { rec(v); const first = v.querySelector("section.ai"); (first || v.firstElementChild).insertAdjacentHTML("afterend", progressPanel()); animateBars(v); };
+}
+document.addEventListener("click", e => { const b = e.target.closest("[data-prog]"); if (!b) return; e.preventDefault(); localStorage.setItem(PROG_KEY, b.dataset.prog); render(); });
+
+/* ---------------- new data panels: retention, stickiness, versions (Firebase); products, page types (App Store) ---------------- */
+{
+  const ig = VIEWS.ingame;
+  VIEWS.ingame = v => {
+    ig(v);
+    const g = D().ingame; if (!g || g.status !== "ok") return;
+    const ret = g.retention || [], st = (g.stickiness || []).filter(x => x[3]), ver = g.versions || [];
+    const pc = x => x == null ? '<span class="hint">–</span>' : x + "%";
+    const w = k => { const r = ret.filter(x => x[k] != null && x.users); const u = r.reduce((s, x) => s + x.users, 0); return u ? (r.reduce((s, x) => s + x[k] * x.users, 0) / u).toFixed(1) : null; };
+    const kv = k => w(k) == null ? "–" : w(k) + "%";
+    let h = `<div class="kpis">
+      <div class="kpi"><div class="l">Day 1 retention</div><div class="v">${kv("d1")}</div><div class="n">came back the next day (weighted over cohorts)</div></div>
+      <div class="kpi"><div class="l">Day 7 retention</div><div class="v">${kv("d7")}</div><div class="n">still playing a week later</div></div>
+      <div class="kpi"><div class="l">Day 30 retention</div><div class="v">${kv("d30")}</div><div class="n">needs cohorts older than 5 weeks</div></div>
+      <div class="kpi"><div class="l">Stickiness</div><div class="v">${st.length ? (100 * (st.slice(-28).reduce((s, x) => s + x[1], 0) / Math.min(28, st.length)) / st[st.length - 1][3]).toFixed(1) + "%" : "–"}</div><div class="n">average daily ÷ monthly players, last 28 days (DAU/MAU)</div></div></div>`;
+    h += `<div class="g2">` + panel("Retention by week of first play", "Share of each week's new players who played again on day 1, 7 and 30",
+      ret.length ? `<table><tr><th>Week of</th><th style="text-align:right">New players</th><th style="text-align:right">Day 1</th><th style="text-align:right">Day 7</th><th style="text-align:right">Day 30</th></tr>${ret.slice().reverse().map(r => `<tr><td>${fmtDay(r.cohort)}</td><td style="text-align:right">${r.users}</td><td style="text-align:right">${pc(r.d1)}</td><td style="text-align:right">${pc(r.d7)}</td><td style="text-align:right">${pc(r.d30)}</td></tr>`).join("")}</table>` : '<div class="empty">Retention appears after the next run.</div>')
+      + panel("By app version", "Last 90 days per version (iOS / Android)", ver.length ? `<table><tr><th>Version</th><th style="text-align:right">Players</th><th style="text-align:right">New</th><th style="text-align:right">Min / player</th><th style="text-align:right">Cases finished</th><th style="text-align:right">Purchases</th></tr>${ver.map(x => { const e = x.events || {}; return `<tr><td><b>${esc(x.version)}</b> <span class="hint">${esc(x.platform)}${x.first_seen ? " · since " + fmtDay(x.first_seen) : ""}</span></td><td style="text-align:right">${x.players}</td><td style="text-align:right">${x.new}</td><td style="text-align:right">${x.minutes_per_player ?? "–"}</td><td style="text-align:right">${e.case_start ? Math.round(100 * (e.case_end || 0) / e.case_start) + "%" : "–"}</td><td style="text-align:right">${e.iap_purchase || e.in_app_purchase || 0}${e.purchase_start ? " / " + e.purchase_start + " started" : ""}</td></tr>`; }).join("")}</table>` : '<div class="empty">Per-version numbers appear after the next run.</div>') + `</div>`;
+    const kp = v.querySelector(".kpis"); (kp || v.firstElementChild).insertAdjacentHTML("afterend", h);
+  };
+  const an = VIEWS.analytics;
+  VIEWS.analytics = v => {
+    an(v);
+    const a = D().analytics; if (!a || a.status !== "ok") return;
+    const pr = a.products || [], pt = a.page_types || {};
+    let h = "";
+    if (pr.length) h += panel("In-app purchases by product", "App Store Purchases report, whole saved history (USD)", `<table><tr><th>Product</th><th style="text-align:right">Purchases</th><th style="text-align:right">Sales</th><th style="text-align:right">Proceeds</th><th style="text-align:right">Paying users</th></tr>${pr.map(x => `<tr><td><b>${esc(x.product)}</b></td><td style="text-align:right">${x.purchases ?? 0}</td><td style="text-align:right">$${(x.sales_usd ?? 0).toFixed(2)}</td><td style="text-align:right">$${(x.proceeds_usd ?? 0).toFixed(2)}</td><td style="text-align:right">${x.paying_users ?? "–"}</td></tr>`).join("")}</table>`);
+    const pk = Object.keys(pt);
+    if (pk.length) h += panel("Traffic by page type", "Product page vs custom product pages vs In-App Event pages (Discovery & Engagement Detailed)", `<table><tr><th>Page</th><th style="text-align:right">Impressions</th><th style="text-align:right">Page views</th><th style="text-align:right">Page-view rate</th></tr>${pk.sort((p, q) => (pt[q].impressions || 0) - (pt[p].impressions || 0)).map(k => `<tr><td>${esc(k)}</td><td style="text-align:right">${(pt[k].impressions || 0).toLocaleString()}</td><td style="text-align:right">${(pt[k].page_views || 0).toLocaleString()}</td><td style="text-align:right">${pt[k].impressions ? (100 * (pt[k].page_views || 0) / pt[k].impressions).toFixed(1) + "%" : "–"}</td></tr>`).join("")}</table>`);
+    if (h) v.insertAdjacentHTML("beforeend", `<div class="gap"></div>` + h);
+  };
+  const _tipsFor3 = tipsFor;
+  tipsFor = function (sec) {
+    const T = _tipsFor3(sec), g = D().ingame, a = D().analytics;
+    if ((sec === "ingame" || sec === "recommendations") && g && g.status === "ok") {
+      const r = (g.retention || []).filter(x => x.d1 != null && x.users >= 3).slice(-1)[0];
+      if (r) T.push(`Day 1 retention of the week of ${fmtDay(r.cohort)}: ${r.d1}% (${r.users} new players)${r.d1 < 25 ? ": below the ~25-35% casual games usually aim for; the first session needs a stronger reason to come back." : "."}`);
+      const v2 = (g.versions || []).filter(x => (x.events || {}).case_start), cur = v2[0], prev = v2[1];
+      if (cur && prev) { const f = x => Math.round(100 * (x.events.case_end || 0) / x.events.case_start); T.push(`Cases finished in v${esc(cur.version)}: ${f(cur)}% vs ${f(prev)}% in v${esc(prev.version)}.`); }
+    }
+    if ((sec === "analytics" || sec === "recommendations") && a && a.status === "ok" && (a.products || []).length) {
+      const top = a.products[0]; T.push(`Best-selling product: <b>${esc(top.product)}</b> (${top.purchases || 0} purchases, $${(top.proceeds_usd || 0).toFixed(2)} proceeds).`);
+    }
+    return T;
+  };
+}
+
+/* ---------------- Fix first: one ranked list of what to change, across every area ----------------
+   Free: rules turn the numbers into candidate changes, each scored by impact (0-100) ÷ effort (S 1, M 1.6, L 2.5).
+   AI: "priorities" asks Claude for the one change to start today, the next four and what to leave for later. */
+AI_LABEL.priorities = "priority plan";
+const EFF = {S: 1, M: 1.6, L: 2.5};
+function priorityItems() {
+  const d = D(), m = me(), idx = rangeIdx(), last = idx[idx.length - 1], R = rangeDates(), out = [];
+  const add = (area, impact, effort, title, why) => out.push({area, impact, effort, title, why, score: Math.round(impact / EFF[effort])});
+  if (m && last != null) {
+    const un = d.keywords.filter(k => !rk(m.id, k, last)).length;
+    if (d.keywords.length && un / d.keywords.length >= 0.8) add("Keywords", 90, "S", "Rework the keyword field and subtitle around words you can rank for",
+      `${un} of ${d.keywords.length} tracked keywords are outside the top 200 in ${C()}; without ranks the store can't show the game in search.`);
+    if ((m.ratings || 0) < 20) add("Ratings", 70, "S", "Ask happy players for a rating (native review prompt after a solved case)",
+      `Only ${m.ratings || 0} ratings in ${C()}; stores rank and convert apps with more ratings better.`);
+    const a = d.app, free = 60 - (a.title || "").length - (a.subtitle || "").length;
+    if (free >= 6) add("Listing", 45, "S", "Use the free characters in title/subtitle for a ranking keyword", `${free} of 60 title + subtitle characters are unused.`);
+  }
+  const an = d.analytics;
+  if (an && an.status === "ok") {
+    const rows = an.series.filter(x => x.day >= R.from && x.day <= R.to), imp = sumBy(rows, x => x.impressions_unique || x.impressions);
+    const conv = imp ? 100 * sumBy(rows, x => (x.first_downloads || 0) + (x.redownloads || 0)) / imp : null;
+    if (conv != null && conv < 30) add("Store page", 85, "M", "A/B test the first screenshot and the icon", `Conversion is ${conv.toFixed(1)}% of unique impressions in this range.`);
+    if (imp && imp < 1000) add("Visibility", 75, "M", "Get more impressions: keywords, an In-App Event or a custom product page", `Only ${Math.round(imp)} unique impressions in this range.`);
+  }
+  const g = d.ingame;
+  if (g && g.status === "ok") {
+    const rows = g.series.filter(x => x.day >= R.from && x.day <= R.to), ev = k => sumBy(rows, x => (x.events || {})[k]);
+    const ret = (g.retention || []).filter(x => x.d1 != null && x.users >= 3).slice(-1)[0];
+    if (ret && ret.d1 < 25) add("Retention", 88, "M", "Give new players a reason to come back tomorrow (daily case, streak, push after day 1)",
+      `Day 1 retention of the week of ${fmtDay(ret.cohort)} is ${ret.d1}% (${ret.users} players); casual games aim for 25-35%.`);
+    const cs = ev("case_start"), ce = ev("case_end");
+    if (cs >= 5 && ce / cs < 0.5) add("Engagement", 80, "M", "Find and fix where players quit inside a case (log each case step)", `Only ${Math.round(100 * ce / cs)}% of started cases are finished (${Math.round(ce)} of ${Math.round(cs)}).`);
+    const tb = ev("tutorial_begin"), tc = ev("tutorial_complete");
+    if (tb >= 5 && tc / tb < 0.7) add("Onboarding", 72, "S", "Shorten the tutorial or let players jump into the first case sooner", `${Math.round(100 * tc / tb)}% of players finish the tutorial.`);
+    const ps = ev("purchase_start"), buy = ev("iap_purchase") || ev("in_app_purchase"), fail = ev("purchase_fail");
+    if (ps && !buy) add("Monetization", 70, "S", "Check the purchase flow on a real device (prices load, store sign-in, restore)", `${Math.round(ps)} purchase start(s), 0 completed${fail ? `, ${Math.round(fail)} failed` : ""}.`);
+    const st = (g.stickiness || []).filter(x => x[3]);
+    if (st.length) { const s28 = st.slice(-28), dm = 100 * (s28.reduce((s, x) => s + x[1], 0) / s28.length) / st[st.length - 1][3];
+      if (dm < 10) add("Retention", 60, "M", "Build a daily habit: daily case or challenge with a streak reward", `Stickiness (DAU/MAU) is ${dm.toFixed(1)}%; 10-20% is typical for casual games.`); }
+  }
+  const next = (d.seasons || []).find(e => !e.late && e.days_left <= 45);
+  if (next) add("Seasonal", 62, "M", `Prepare a ${next.name} in-game event and App Store In-App Event`, `${next.name} is in ${next.days_left} days; submit the In-App Event by ${fmtDay(next.submit_event_by)}.`);
+  const rv = d.reviews;
+  if (rv) { const open = (rv.mine.reviews || []).filter(r => !r.reply).length; if (open) add("Reviews", 35, "S", "Reply to your reviews in App Store Connect", `${open} review(s) of your game have no reply.`); }
+  const riv = (d.apps || []).filter(a => !a.me && last != null).map(a => ({a, dv: vis(a.id, last) - vis(a.id, idx[0])})).sort((p, q) => q.dv - p.dv)[0];
+  if (riv && riv.dv > 3) add("Competitors", 40, "S", `Check what ${riv.a.name} changed (it gained visibility)`, `+${riv.dv.toFixed(1)} visibility in this range; see Changes.`);
+  out.sort((p, q) => q.score - p.score);
+  out.forEach((x, i) => x.priority = i === 0 || x.score >= 70 ? "P1" : x.score >= 45 ? "P2" : "P3");
+  return out;
+}
+const PCOL = {P1: "#e34948", P2: "#eda100", P3: "#9a9ca8"};
+function fixFirstPanel() {
+  const items = priorityItems(), n = noteFor("priorities"), busy = (S.aiBusy || {})["priorities:" + rangeDays()];
+  const rl = S.range === "all" ? "last 180 days" : `last ${S.range} days`;
+  let h = items.length ? `<div class="hint" style="margin:0 0 6px">Free ranking for the ${rl}: impact ÷ effort, highest first.</div>` + items.slice(0, S.prioAll ? 99 : 5).map((x, i) => `
+    <div style="display:grid;grid-template-columns:30px 1fr;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)">
+      <div style="width:28px;height:28px;border-radius:50%;background:${i === 0 ? PCOL.P1 : "var(--line)"};color:${i === 0 ? "#fff" : "inherit"};display:grid;place-items:center;font-weight:800">${i + 1}</div>
+      <div><div><b>${esc(x.title)}</b> ${pillC(x.priority, PCOL[x.priority])} ${pillC(x.area, "#2a78d6")} ${pillC("effort " + x.effort, OTHER)}</div><div class="hint" style="margin:2px 0 0">${esc(x.why)}</div></div></div>`).join("")
+    + (items.length > 5 ? `<a href="#" data-prio-all style="display:inline-block;margin-top:8px">${S.prioAll ? "Show top 5" : `Show all ${items.length}`}</a>` : "")
+    : `<div class="empty">Nothing stands out for this range.</div>`;
+  if (D().ai_on) {
+    h += `<div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;border-top:1px solid var(--line);padding-top:10px;margin-top:10px">
+      <button class="btn" style="width:auto;padding:9px 14px" data-ai-gen="priorities" ${busy ? "disabled" : ""}>${busy ? "Generating…" : (n ? "Regenerate" : "Generate") + " AI priority plan (" + rl + ")"}</button>
+      <span class="hint" style="margin:0" id="aiStatus_priorities">${busy ? esc(busy) : n ? `AI ${esc(n.day)} · last ${n.days} days` : "Claude picks the one change to start today (one call, a few cents)."}</span></div><div id="aiToken_priorities"></div>`;
+    if (n) h += `<div style="margin-top:10px">${noteHtml("priorities", n)}</div>`;
+  }
+  return panel("🎯 Fix first", "", h, "ai");
+}
+const _noteHtml3 = noteHtml;
+noteHtml = function (sec, n) {
+  const r = n.result || {};
+  if (sec !== "priorities" || r.error) return _noteHtml3(sec, n);
+  const f = r.first || {};
+  let h = `<p style="font-size:15.5px;font-weight:600;margin:4px 0">${esc(r.headline || "")}</p>`;
+  if (f.do) h += `<div style="border:2px solid ${PCOL.P1};border-radius:12px;padding:10px 12px;margin:8px 0"><div style="display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap"><b>Start today: ${esc(f.do)}</b><span>${pillC(f.area || "", "#2a78d6")} ${pillC("effort " + (f.effort || "?"), OTHER)}</span></div>
+    <div style="margin:4px 0">${esc(f.why || "")}</div>${f.expected_result ? `<div class="hint" style="margin:0">Expected: ${esc(f.expected_result)}</div>` : ""}
+    ${(f.how || []).length ? `<ol class="list" style="padding-left:18px;margin:6px 0 0">${f.how.map(x => `<li>${esc(x)}</li>`).join("")}</ol>` : ""}</div>`;
+  if ((r.next || []).length) h += `<h4 style="margin:10px 0 4px">Then</h4>` + actionsHtml(r.next.map(x => ({do: x.do, why: x.why, impact: x.impact, effort: x.effort, section: null})));
+  if ((r.not_now || []).length) h += `<h4 style="margin:10px 0 4px">Not now</h4><ul class="list" style="padding-left:18px;margin:0">${r.not_now.map(x => `<li><b>${esc(x.do)}</b> <span class="hint">— ${esc(x.why_wait || "")}</span></li>`).join("")}</ul>`;
+  return h;
+};
+document.addEventListener("click", e => { const a = e.target.closest("[data-prio-all]"); if (!a) return; e.preventDefault(); S.prioAll = !S.prioAll; render(); });
+{
+  const ov = VIEWS.overview;
+  VIEWS.overview = v => { ov(v); const first = v.querySelector("section.ai"); (first || v.firstElementChild).insertAdjacentHTML(first ? "afterend" : "beforebegin", fixFirstPanel()); };
+  const rec = VIEWS.recommendations;
+  VIEWS.recommendations = v => { rec(v); v.insertAdjacentHTML("afterbegin", fixFirstPanel()); };
+}
+
+/* range-aware funnel/countries (Firebase) and review tables: swap in the selected range's saved numbers */
+{
+  const pick = (byr) => byr && (byr[String(rangeDays())] || byr["180"]);
+  const ig = VIEWS.ingame;
+  VIEWS.ingame = v => {
+    const g = D().ingame;
+    if (g && g.status === "ok") {
+      if (!g._base) g._base = {funnel: g.funnel, countries: g.countries};
+      const r = pick(g.by_range);
+      g.funnel = r ? r.funnel : g._base.funnel; g.countries = r ? r.countries : g._base.countries;
+    }
+    ig(v);
+  };
+  const rv = VIEWS.reviews;
+  VIEWS.reviews = v => {
+    const R = D().reviews;
+    if (R) {
+      if (!R._base) R._base = {rivals: R.rivals, complaints: R.complaints, wishes: R.wishes, negative: R.negative};
+      const r = pick(R.by_range);
+      for (const k of ["rivals", "complaints", "wishes", "negative"]) R[k] = r ? r[k] : R._base[k];
+    }
+    rv(v);
+  };
+}
+/* ---------------- Country tiers: ad value (eCPM estimates) next to your players, downloads and ranks ---------------- */
+SECTIONS.splice(SECTIONS.findIndex(s => s[0] === "storefronts") + 1, 0,
+  ["countries", "Country tiers", '<path d="M14.4 6 14 4H5v17h2v-7h5.6l.4 2h7V6z"/>']);
+AI_SECTIONS.countries = "countries";
+AI_LABEL.countries = "country targeting";
+const TIER_COL = {1: "#1baf7a", 2: "#2a78d6", 3: "#eda100", 4: "#9a9ca8"};
+function countryRows() {
+  const d = D(), tiers = d.country_tiers || [], g = d.ingame, rd = String(rangeDays());
+  const players = {}, dls = {};
+  const cs = g && g.status === "ok" ? (((g.by_range || {})[rd] || (g.by_range || {})["180"] || {}).countries || g.countries || []) : [];
+  for (const [n, v] of cs) players[n] = v;
+  if (d.sales) for (const [c, v] of (d.sales.countries || [])) dls[String(c).toLowerCase()] = v;
+  const m = me(), idx = rangeIdx(), last = idx[idx.length - 1];
+  const rows = tiers.map(t => ({...t, players: players[t.name] || 0, downloads: dls[t.code] || 0,
+    tracked: d.countries.includes(t.code), ranked: d.countries.includes(t.code) && m && last != null && Object.values(d.ranks[t.code] || {}).some(a => Object.values(a).some(arr => arr.some(x => x != null))) ? ranked(m.id, last, t.code) : null}));
+  for (const [n, v] of cs) if (!tiers.some(t => t.name === n)) rows.push({code: "", name: n, tier: 4, index: 4, ecpm_range: "?", players: v, downloads: 0, tracked: false, ranked: null, unknown: true});
+  const totalP = rows.reduce((s, r) => s + r.players, 0), totalV = rows.reduce((s, r) => s + r.players * r.index, 0);
+  rows.forEach(r => { r.player_share = totalP ? 100 * r.players / totalP : 0; r.value_share = totalV ? 100 * r.players * r.index / totalV : 0; });
+  return {rows, totalP};
+}
+function countryTips() {
+  const {rows, totalP} = countryRows(), T = [];
+  if (!totalP) { T.push("No player-by-country data for this range yet (Firebase)."); return T; }
+  const byTier = t => rows.filter(r => r.tier === t).reduce((s, r) => s + r.players, 0);
+  T.push(`Players by tier: T1 ${Math.round(100 * byTier(1) / totalP)}% · T2 ${Math.round(100 * byTier(2) / totalP)}% · T3 ${Math.round(100 * byTier(3) / totalP)}% · T4 ${Math.round(100 * byTier(4) / totalP)}%.`);
+  const top = rows.filter(r => r.players).sort((a, b) => b.players - a.players)[0], topV = rows.filter(r => r.players).sort((a, b) => b.value_share - a.value_share)[0];
+  if (top && topV && top.name !== topV.name) T.push(`<b>${esc(top.name)}</b> brings the most players (${Math.round(top.player_share)}%), but <b>${esc(topV.name)}</b> likely brings the most ad value (${Math.round(topV.value_share)}% of estimated ad revenue).`);
+  else if (top) T.push(`<b>${esc(top.name)}</b> brings ${Math.round(top.player_share)}% of players and about ${Math.round(top.value_share)}% of estimated ad value.`);
+  const gaps = rows.filter(r => r.tier === 1 && !r.players).slice(0, 5).map(r => r.name);
+  if (gaps.length) T.push(`No players yet from Tier 1 countries ${gaps.join(", ")}: localized store text and screenshots there pay back most per install.`);
+  const unr = rows.filter(r => r.tier <= 2 && r.tracked && r.ranked === 0).map(r => r.code.toUpperCase());
+  if (unr.length) T.push(`Tracked high-value stores with no keyword in the top 200: ${unr.join(", ")}. Keywords in that store's language would help.`);
+  if (rows.some(r => r.tier === 1 && r.code === "jp") && !rows.find(r => r.code === "jp").players) T.push("Japan pays near-US ad rates and the game is already translated: a Japanese keyword field and Japanese screenshots are a cheap test.");
+  return T;
+}
+VIEWS.countries = v => {
+  const {rows, totalP} = countryRows(), rl = S.range === "all" ? "180" : S.range;
+  const tierBox = t => { const list = rows.filter(r => r.tier === t && !r.unknown); return `<div style="border:1px solid var(--line);border-top:4px solid ${TIER_COL[t]};border-radius:12px;padding:10px 12px">
+    <div style="display:flex;justify-content:space-between"><b>Tier ${t}</b><span class="hint" style="margin:0">rewarded eCPM ~${list[0] ? list[0].ecpm_range : ""}</span></div>
+    <div style="margin-top:6px;line-height:1.9">${list.map(r => `<span class="tag" title="index ${r.index} (US = 100)" style="${r.players ? `background:${TIER_COL[t]}22;border-color:${TIER_COL[t]}88;font-weight:700` : ""}">${esc(r.name)}${r.players ? " · " + r.players : ""}</span>`).join(" ")}</div></div>`; };
+  let h = panel("Tiers by ad value", "Rough industry eCPM estimates for iOS game ads (rewarded + interstitial). They vary by network and season (Q4 highest), so read them as a ranking, not exact dollars. Highlighted = countries you have players from in the selected range (number = players).",
+    `<div class="g2">${tierBox(1)}${tierBox(2)}</div><div class="gap"></div><div class="g2">${tierBox(3)}${tierBox(4)}</div>`);
+  const mine = rows.filter(r => r.players || r.downloads || r.tracked).sort((a, b) => b.value_share - a.value_share || b.index - a.index);
+  h += panel(`Your countries, last ${rl} days`, "Players from Firebase, downloads from App Store Connect, ranks from the tracked storefronts. Ad value share = players × eCPM index, so it estimates where ad revenue comes from.",
+    mine.length ? `<div style="overflow-x:auto"><table><tr><th>Country</th><th>Tier</th><th style="text-align:right">Index</th><th style="text-align:right">Players</th><th style="text-align:right">Share of players</th><th style="text-align:right">Share of ad value</th><th style="text-align:right">Downloads</th><th style="text-align:right">Keywords ranked</th></tr>${mine.map(r => `<tr><td><b>${esc(r.name)}</b>${r.tracked ? ' <span class="hint">tracked</span>' : ""}</td><td>${pillC("T" + r.tier, TIER_COL[r.tier])}</td><td style="text-align:right">${r.unknown ? "?" : r.index}</td><td style="text-align:right">${r.players}</td><td style="text-align:right">${r.player_share.toFixed(0)}%</td><td style="text-align:right"><b>${r.value_share.toFixed(0)}%</b></td><td style="text-align:right">${r.downloads || "–"}</td><td style="text-align:right">${r.ranked == null ? "–" : r.ranked}</td></tr>`).join("")}</table></div>` : '<div class="empty">No country data yet.</div>');
+  h += `<div class="hint" style="margin-top:10px">Your real ad revenue per country lives in the Unity Ads dashboard (Monetization → reports); the index here is an estimate for planning which countries to target.</div>`;
+  v.innerHTML = h;
+};
+{
+  const _tf = tipsFor;
+  tipsFor = function (sec) { return sec === "countries" ? countryTips() : _tf(sec); };
+  const orig = VIEWS.countries;
+  VIEWS.countries = v => { orig(v); v.insertAdjacentHTML("afterbegin", aiBox("countries")); };
+  // country tiers also feed Fix first
+  const _pi = priorityItems;
+  priorityItems = function () {
+    const out = _pi(), {rows, totalP} = countryRows();
+    if (totalP) {
+      const t1 = rows.filter(r => r.tier === 1).reduce((s, r) => s + r.players, 0);
+      if (t1 / totalP < 0.25) out.push({area: "Countries", impact: 58, effort: "M", score: Math.round(58 / EFF.M),
+        title: "Win more Tier 1 players (US, JP, AU, CA, GB, DE): localized listing + screenshots",
+        why: `Only ${Math.round(100 * t1 / totalP)}% of players come from Tier 1 countries, where ads pay several times more.`});
+      out.sort((p, q) => q.score - p.score);
+      out.forEach((x, i) => x.priority = i === 0 || x.score >= 70 ? "P1" : x.score >= 45 ? "P2" : "P3");
+    }
+    return out;
+  };
+}
+
+/* ---------------- Traffic & keywords: where impressions, page views and downloads come from ---------------- */
+SECTIONS.splice(SECTIONS.findIndex(s => s[0] === "analytics") + 1, 0,
+  ["traffic", "Traffic & keywords", '<path d="M3 17h4v4H3zm7-6h4v10h-4zm7-8h4v18h-4zM3 13l6-6 4 4 7-7 1 1-8 8-4-4-5 5z"/>']);
+AI_SECTIONS.traffic = "traffic";
+AI_LABEL.traffic = "store traffic & keywords";
+const TR_PAGE = {"no page": "No page (search results, lists)", "product page": "Product page", "store sheet": "Store sheet (in-app store popup)"};
+const trPage = p => TR_PAGE[(p || "").toLowerCase()] || p || "(not given)";
+const trNum = v => Math.round(v || 0).toLocaleString();
+const trPct = (a, b) => b ? (100 * a / b).toFixed(1) + "%" : "–";
+function trafficCalc(from, to) {
+  const t = D().traffic, out = {bySrc: {}, byPage: {}, refs: {}, camps: {}, titles: {}, web: {}, terr: {}, perDay: {}, days: new Set()};
+  if (!t || t.status !== "ok") return out;
+  const add = (o, k, m, v) => { (o[k] = o[k] || {})[m] = ((o[k] || {})[m] || 0) + v; };
+  for (const [day, rep, m, page, src, info, title, camp, v] of t.rows) {
+    if (day < from || day > to) continue;
+    out.days.add(day);
+    if (rep === "discovery" || rep === "downloads") {
+      add(out.bySrc, src || "(not given)", m, v); add(out.byPage, page || "(not given)", m, v);
+      if (rep === "discovery" && m === "impressions") add(out.perDay, day, src || "(not given)", v);
+    } else if (rep === "discovery_detail" || rep === "downloads_detail") {
+      if (info) add(out.refs, src + "\u0001" + info, m, v);
+      if (camp) add(out.camps, camp, m, v);
+      if (title && title.toLowerCase() !== (page || "").toLowerCase() && rep === "discovery_detail") add(out.titles, trPage(page) + "\u0001" + title, m, v);
+    } else if (rep === "web_preview") add(out.web, "all", m, v);
+  }
+  for (const [day, rep, m, terr, v] of (t.search || [])) if (day >= from && day <= to) add(out.terr, terr, m, v);
+  return out;
+}
+const trDl = o => (o.first_downloads || 0) + (o.redownloads || 0);
+function trTable(obj, label, firstCol) {
+  const list = Object.entries(obj).sort((a, b) => (b[1].impressions || 0) - (a[1].impressions || 0) || (b[1].page_views || 0) - (a[1].page_views || 0) || trDl(b[1]) - trDl(a[1]));
+  if (!list.length) return '<div class="empty">No rows in this range</div>';
+  return `<div style="overflow-x:auto"><table><tr><th>${firstCol}</th><th style="text-align:right">Impressions</th><th style="text-align:right">Page views</th><th style="text-align:right">Downloads</th><th style="text-align:right" title="product page views ÷ impressions">Page view rate</th><th style="text-align:right" title="downloads ÷ impressions (÷ page views when the source has no impressions)">Conversion</th></tr>` +
+    list.map(([k, o]) => { const imp = o.impressions || 0, pv = o.page_views || 0, dl = trDl(o);
+      return `<tr><td><b>${esc(label(k))}</b></td><td style="text-align:right">${trNum(imp)}</td><td style="text-align:right">${trNum(pv)}</td><td style="text-align:right">${trNum(dl)}${o.redownloads ? ` <span class="hint">(${trNum(o.redownloads)} re)</span>` : ""}</td><td style="text-align:right">${imp && (pv || dl) ? trPct(pv, imp) : "–"}</td><td style="text-align:right">${imp && (pv || dl) ? trPct(dl, imp) : pv ? trPct(dl, pv) + ' <span class="hint">of views</span>' : "–"}</td></tr>`; }).join("") + `</table></div>`;
+}
+function trTerrCode(t) {
+  const s = String(t || "").trim(); if (/^[A-Za-z]{2}$/.test(s)) return s.toLowerCase();
+  const hit = (D().country_tiers || []).find(c => (c.name || "").toLowerCase() === s.toLowerCase()); return hit ? hit.code : s.toLowerCase();
+}
+function trKeywordRows() {
+  const d = D(), m = me(), idx = rangeIdx(), last = idx[idx.length - 1];
+  if (!m || last == null) return [];
+  return d.keywords.map(k => { const per = {}; d.countries.forEach(c => per[c] = rk(m.id, k, last, c)); const best = Math.min(...Object.values(per).filter(Boolean)); return {k, per, best: isFinite(best) ? best : null}; })
+    .sort((a, b) => (a.best || 999) - (b.best || 999) || a.k.localeCompare(b.k));
+}
+const trPotential = r => !r ? ["none", "#9a9ca8"] : r <= 10 ? ["likely", "#1baf7a"] : r <= 50 ? ["some", "#2a78d6"] : ["rare", "#eda100"];
+function trafficTips() {
+  const T = [], t = D().traffic, R = rangeDates(), cur = trafficCalc(R.from, R.to), prv = trafficCalc(R.pfrom, R.pto);
+  const kws = trKeywordRows(), top10 = kws.filter(x => x.best && x.best <= 10), top50 = kws.filter(x => x.best && x.best <= 50);
+  if (t && t.status === "ok" && cur.days.size) {
+    const tot = (c, m) => Object.values(c.bySrc).reduce((s, o) => s + (o[m] || 0), 0);
+    const imp = tot(cur, "impressions"), imp0 = tot(prv, "impressions");
+    const srch = Object.entries(cur.bySrc).find(([k]) => /search/i.test(k)), brw = Object.entries(cur.bySrc).find(([k]) => /browse/i.test(k));
+    if (srch && imp) T.push(`App Store search brings <b>${trPct(srch[1].impressions || 0, imp)}</b> of impressions (${trNum(srch[1].impressions)} of ${trNum(imp)})${chg(imp, imp0)}${(srch[1].impressions || 0) / imp > 0.6 ? ": discovery depends on keywords, so rank work pays off most." : "."}`);
+    if (srch && srch[1].impressions) { const pvr = 100 * (srch[1].page_views || 0) / srch[1].impressions;
+      T.push(`Only ${pvr.toFixed(1)}% of search impressions open the product page${pvr < 10 ? ": people decide from the search result, so the icon, name, subtitle and the first 2-3 screenshots carry the conversion." : "."}`); }
+    if (srch && brw && (brw[1].impressions || 0) && (srch[1].impressions || 0)) {
+      const cs = trDl(srch[1]) / srch[1].impressions, cb = trDl(brw[1]) / brw[1].impressions;
+      if (cb > cs * 1.5) T.push(`Browse converts better than search (${(100 * cb).toFixed(1)}% vs ${(100 * cs).toFixed(1)}%): searchers see rivals next to you; sharper first screenshots help there.`); }
+    const dlTop = Object.entries(cur.bySrc).sort((a, b) => trDl(b[1]) - trDl(a[1]))[0];
+    if (dlTop && trDl(dlTop[1])) T.push(`Most downloads come from <b>${esc(dlTop[0])}</b> (${trNum(trDl(dlTop[1]))}).`);
+    const ar = Object.entries(cur.bySrc).find(([k]) => /app referrer/i.test(k));
+    if (ar && (ar[1].page_views || trDl(ar[1]))) T.push(`${trNum(ar[1].page_views)} page views came from links inside other apps (app referrer)${Object.keys(cur.refs).length ? "; the referrers table names them." : ": Apple hides which app below its privacy threshold. Campaign links (pt/ct tokens) on your own shares and ads would name them."}`);
+    if (!Object.keys(cur.byPage).some(p => /event/i.test(p)) && !Object.keys(cur.byPage).some(p => /custom/i.test(p)))
+      T.push("No In-App Event or custom product page traffic yet: an In-App Event gets its own card in search and Today, which adds impressions without new keywords.");
+    const terr = Object.entries(cur.terr).map(([c, o]) => [trTerrCode(c), o]).filter(([c, o]) => (o.impressions || 0) >= 5);
+    const blind = terr.filter(([c]) => D().countries.includes(c) && !kws.some(x => x.per[c])).map(([c]) => c.toUpperCase());
+    if (blind.length) T.push(`Search impressions in ${blind.join(", ")} although no tracked keyword ranks there: they come from words the bot doesn't track (or the game's name). Add a few local keywords to tracking.`);
+    const untracked = terr.filter(([c]) => !D().countries.includes(c)).sort((a, b) => (b[1].impressions || 0) - (a[1].impressions || 0)).slice(0, 3).map(([c]) => c.toUpperCase());
+    if (untracked.length) T.push(`Search impressions from stores the bot doesn't track: ${untracked.join(", ")}. Track them to see which keywords work there.`);
+  } else T.push("Apple's traffic reports haven't arrived for this range yet; the keyword estimate below works from the tracked ranks.");
+  T.push(top10.length ? `${top10.length} tracked keyword(s) in a top 10 (${top10.slice(0, 4).map(x => `<b>${esc(x.k)}</b> #${x.best}`).join(", ")}): the likeliest sources of search impressions.`
+    : `No tracked keyword is in a top 10 in any store${top50.length ? `; ${top50.length} in a top 50 (${top50.slice(0, 3).map(x => esc(x.k)).join(", ")}): push those into the title or subtitle.` : ": search impressions most likely come from the game's name and long-tail words."}`);
+  return T;
+}
+VIEWS.traffic = v => {
+  const d = D(), t = d.traffic || {status: "not_configured"}, R = rangeDates(), cur = trafficCalc(R.from, R.to), rl = S.range === "all" ? "180" : S.range;
+  let h = "";
+  if (t.status !== "ok") {
+    const msg = {
+      waiting: "<b>Waiting for Apple's first traffic reports.</b> Analytics reports are switched on; the bot fills this page (sources, page types, referrers, search per country) on the next daily run that downloads the Discovery & Engagement reports.",
+      not_enabled: "Analytics reports aren't switched on for this game yet (<code>tools/enable_analytics.py</code> with the Admin key).",
+      not_configured: "App Store Connect isn't connected for this game.",
+      error: "The last download of Apple's reports failed; it retries on the next run.",
+    }[t.status] || "No traffic data yet.";
+    h += panel("Where visitors come from", "Impressions, product page views and downloads by source and page type (App Store Connect Analytics Reports)", `<p style="margin:0">${msg}</p>`);
+  } else if (!cur.days.size) {
+    h += panel("Where visitors come from", "", `<p style="margin:0">No Apple traffic rows in the last ${rl} days (Apple's data runs ${fmtDay(t.days[0])} – ${fmtDay(t.days[1])}). Pick a longer range.</p>`);
+  } else {
+    const tot = m => Object.values(cur.bySrc).reduce((s, o) => s + (o[m] || 0), 0);
+    const imp = tot("impressions"), pv = tot("page_views"), dl = tot("first_downloads"), rd = tot("redownloads");
+    const srch = Object.entries(cur.bySrc).find(([k]) => /search/i.test(k)) || [null, {}];
+    const top = Object.entries(cur.bySrc).sort((a, b) => (b[1].impressions || 0) - (a[1].impressions || 0))[0];
+    const k = (l, val, n) => `<div class="kpi"><div class="l">${l}</div><div class="v">${val}</div><div class="n">${n}</div></div>`;
+    h += `<div class="kpis">${k("Impressions", trNum(imp), "times shown in the App Store")}${k("Product page views", trNum(pv), trPct(pv, imp) + " of impressions")}
+      ${k("Downloads", trNum(dl), trNum(rd) + " re-downloads · " + trPct(dl + rd, imp) + " of impressions")}${k("From search", trPct(srch[1].impressions || 0, imp), trNum(srch[1].impressions) + " search impressions")}
+      ${k("Top source", esc(top ? top[0] : "–"), "by impressions")}${cur.web.all ? k("Web page views", trNum(cur.web.all.page_views), "apps.apple.com (web preview)") : ""}</div>`;
+    h += panel(`By source · last ${rl} days`, "Apple's Discovery & Engagement and Downloads reports (Standard). Page view rate = page views ÷ impressions. Sources without impressions (links from apps and websites) convert from page views.", trTable(cur.bySrc, x => x, "Source"));
+    h += panel("Impressions per day by source", "Hover for exact values.", `<div class="legend" id="trLg"></div><div class="chart" id="trChart"></div>`);
+    h += panel("By page type", "Product page, custom product pages, In-App Event pages. <i>No page</i> = seen in search results or lists without opening a page.", trTable(cur.byPage, trPage, "Page type"))
+      + panel("Top referrers", "Apps and websites that sent visitors (Detailed report: Apple leaves out rows below its privacy threshold, so small referrers are missing).",
+        Object.keys(cur.refs).length ? trTable(cur.refs, x => x.split("\u0001").reverse().join(" · "), "Referrer · type") : '<div class="empty">No named referrers yet: Apple names an app or website only when enough people came from it.</div>');
+    if (Object.keys(cur.titles).length || Object.keys(cur.camps).length)
+      h += panel("Pages by title", "Custom product pages and In-App Events by name", Object.keys(cur.titles).length ? trTable(cur.titles, x => x.split("\u0001").reverse().join(" · "), "Page") : '<div class="empty">None</div>')
+        + panel("Campaigns", "App Store campaign links (ct= token)", Object.keys(cur.camps).length ? trTable(cur.camps, x => x, "Campaign") : '<div class="empty">None</div>');
+  }
+  // App Store search per storefront: Apple numbers next to the bot's ranks
+  const kws = trKeywordRows(), m = me(), idx = rangeIdx(), last = idx[idx.length - 1];
+  const terr = Object.entries(cur.terr).map(([c, o]) => [trTerrCode(c), o]);
+  const codes = [...new Set([...d.countries, ...terr.map(x => x[0])])];
+  const terrRows = codes.map(c => { const o = (terr.find(x => x[0] === c) || [c, {}])[1], tracked = d.countries.includes(c), rr = tracked ? kws.map(x => x.per[c]).filter(Boolean) : null;
+      return {c, o, tracked, t10: rr && rr.filter(r => r <= 10).length, t50: rr && rr.filter(r => r <= 50).length, t200: rr && rr.length}; })
+    .sort((a, b) => (b.o.impressions || 0) - (a.o.impressions || 0) || (b.t200 || 0) - (a.t200 || 0));
+  const hiddenT = terrRows.filter((r, i) => !r.tracked && i >= 12);
+  const shownT = terrRows.filter(r => !hiddenT.includes(r));
+  h += panel(`App Store search by storefront · last ${rl} days`, "Left: <b>Apple's real numbers</b> for the App Store search source. Right: the bot's tracked keywords that rank in that store (latest day). A store with search impressions but no tracked ranks gets them from words the bot doesn't track.",
+    `<div style="overflow-x:auto"><table><tr><th>Store</th><th style="text-align:right">Search impressions</th><th style="text-align:right">Page views</th><th style="text-align:right">Downloads</th><th style="text-align:right">Top 10</th><th style="text-align:right">Top 50</th><th style="text-align:right">Top 200</th></tr>${shownT.map(r =>
+      `<tr><td><b>${esc(r.c.toUpperCase())}</b>${r.tracked ? "" : ' <span class="hint">not tracked</span>'}</td><td style="text-align:right">${t.status === "ok" ? trNum(r.o.impressions) : "…"}</td><td style="text-align:right">${t.status === "ok" ? trNum(r.o.page_views) : "…"}</td><td style="text-align:right">${t.status === "ok" ? trNum(trDl(r.o)) : "…"}</td><td style="text-align:right">${r.tracked ? r.t10 : "–"}</td><td style="text-align:right">${r.tracked ? r.t50 : "–"}</td><td style="text-align:right">${r.tracked ? r.t200 : "–"}</td></tr>`).join("")}</table></div>${hiddenT.length ? `<div class="hint" style="margin:8px 0 0">+ ${hiddenT.length} more untracked store(s) with ${trNum(hiddenT.reduce((s, r) => s + (r.o.impressions || 0), 0))} search impressions: ${hiddenT.map(r => r.c.toUpperCase() + " " + trNum(r.o.impressions)).join(", ")}</div>` : ""}`);
+  // keywords: estimate from tracked ranks (Apple gives no search terms)
+  const pot = [["likely", "top 10: shown on the first screen of results, the likeliest source of impressions"], ["some", "11-50: seen by people who scroll"], ["rare", "51-200: almost never seen"], ["none", "not in the top 200"]];
+  h += panel(`Keywords that can bring search impressions · <span style="color:#eda100">estimate</span>`,
+    `From the bot's own rank tracking on ${last != null ? fmtDay(d.days[last]) : "–"}, <b>not Apple data</b>. ${pot.map(([p, txt]) => pillC(p, trPotential(p === "likely" ? 1 : p === "some" ? 20 : p === "rare" ? 100 : null)[1]) + " " + txt).join(" · ")}`,
+    kws.length ? `<div style="overflow-x:auto"><table><tr><th>Keyword</th>${d.countries.map(c => `<th style="text-align:right">${c.toUpperCase()}</th>`).join("")}<th style="text-align:right">Best</th><th>Potential</th></tr>${kws.map(x => { const [p, col] = trPotential(x.best);
+      return `<tr><td><b>${esc(x.k)}</b></td>${d.countries.map(c => `<td style="text-align:right">${rankTxt(x.per[c])}</td>`).join("")}<td style="text-align:right">${rankTxt(x.best)}</td><td>${pillC(p, col)}</td></tr>`; }).join("")}</table></div>` : '<div class="empty">No tracked keywords</div>');
+  h += panel("Which search terms brought visitors?", "",
+    `<p style="margin:0 0 6px">${t.search_terms ? "Apple's reports include a search term column; this page will list them once parsed." : "<b>Apple doesn't say.</b> None of Apple's Analytics Reports has a search term column (checked against the real report headers below), so this page can't show real impressions per keyword. What is real: impressions, page views and downloads from the <i>App Store search</i> source, per store."}</p>
+     <ul class="list" style="padding-left:18px;margin:0"><li><b>Apple Search Ads</b> (searchads.apple.com) shows real search terms, impressions and taps for terms you bid on (Search Terms report) and popularity of terms. A small Search Match campaign is the only way to see which searches show the game.</li>
+     <li>The App Store Connect website's App Analytics shows the same sources as this page.</li>
+     <li>The keyword table above is the closest free estimate: a keyword brings impressions mainly while it ranks in a top 10.</li></ul>
+     ${Object.keys(t.columns || {}).length ? `<div class="hint" style="margin:8px 0 0">Apple's columns: ${Object.entries(t.columns).map(([k, c]) => `<b>${esc(k)}</b>: ${c.map(esc).join(", ")}`).join("<br>")}</div>` : ""}`);
+  v.innerHTML = h;
+  const ch = $("#trChart");
+  if (ch) {
+    const days = Object.keys(cur.perDay).sort(), srcs = Object.entries(cur.bySrc).filter(([, o]) => o.impressions).sort((a, b) => b[1].impressions - a[1].impressions).map(([s]) => s).slice(0, 6);
+    $("#trLg").innerHTML = srcs.map((s, i) => `<span class="lg"><i style="background:${SERIES[i]}"></i>${esc(s)}</span>`).join("");
+    draw(ch, () => lineChart(ch, {days, height: 240, series: srcs.map((s, i) => ({name: s, color: SERIES[i], values: days.map(dd => cur.perDay[dd][s] || 0)}))}));
+  }
+};
+{
+  const _tf = tipsFor;
+  tipsFor = function (sec) { return sec === "traffic" ? trafficTips() : _tf(sec); };
+  const orig = VIEWS.traffic;
+  VIEWS.traffic = v => { orig(v); v.insertAdjacentHTML("afterbegin", aiBox("traffic")); };
+}
+
+boot();
+</script>
+</body>
+</html>
